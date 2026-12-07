@@ -1,0 +1,190 @@
+# Word Play 프로젝트 인수인계 문서
+
+마지막 갱신: 2026-12-07 · 기준 커밋: `557a0ff` (main)
+
+새 세션은 이 문서를 먼저 읽고 "5. 해야 할 일"의 위에서부터 이어가면 됩니다.
+
+## 1. 한눈에 보기
+
+- **목표:** 영어 단어를 입력하면 그림, 발음, 여러 놀이를 자동으로 만들어 주는 유아용 영단어 웹서비스
+- **저장소:** https://github.com/hclee-gemini/kids-word-play (비공개, 기본 브랜치 `main`)
+- **인프라:** GitHub + Cloudflare Pages (무료). `main`에 push하면 자동 배포되도록 사용자가 연결함
+- **현재 단계:** 1단계 MVP 완료. 서버 없는 정적 사이트이고, 놀이 6종이 동작함
+- **사용자와의 소통:** 한국어. 설계와 기획은 대화하면서 결정하는 방식
+
+## 2. 확정된 결정과 가정
+
+사용자가 직접 정한 것과, 제가 기본값으로 가정하고 진행한 것을 구분해 둡니다.
+
+| 항목 | 내용 | 근거 |
+|---|---|---|
+| 인프라 | GitHub + Cloudflare (무료 테스트) | 사용자가 정함 |
+| 대상 연령 | 알파벳을 아는 아이 (4~7세로 가정) | 사용자: "알파벳은 알고 있고" |
+| 기기 | 태블릿 우선, 폰도 깨지지 않게 | 사용자가 정함 |
+| 입력하는 사람 | 부모 또는 선생님 | **가정.** 사용자가 답하지 않음 |
+| 단어 입력 | 영어 단어 + 선택적 한글 뜻 | **가정** |
+| 그림 | 내장 이모지 사전 + 사진 업로드 | **가정.** AI 그림은 2단계 |
+| 발음 | 브라우저 내장 음성(Web Speech API) | **가정.** 무료, 서버 불필요 |
+| 기술 스택 | Vite + React 18 + TypeScript | 제가 제안. 사용자가 반대하지 않음 |
+
+가정한 항목은 사용자가 실제로 써 본 뒤 바뀔 수 있으니, 바꾸자고 하면 그대로 반영합니다.
+
+## 3. 설계
+
+### 3.1 구조
+
+```
+src/
+  main.tsx, App.tsx      # 진입점. App이 해시 라우트를 보고 페이지를 고름
+  styles.css             # 전체 스타일 한 파일. 색은 :root 변수
+  lib/
+    types.ts             # Word, WordSet
+    parse.ts             # 입력 텍스트 -> Word[] (줄바꿈, 쉼표, 세미콜론 구분)
+    emoji.ts             # 영어 단어 -> 이모지 사전(약 330개) + 복수형 처리
+    storage.ts           # localStorage 저장소 + useWordSets() 훅
+    router.ts            # 해시 라우터: useRoute(), go()
+    speech.ts            # speak(), spell() (브라우저 TTS)
+    sfx.ts               # Web Audio로 합성한 효과음 (파일 없음)
+    utils.ts             # uid, shuffle, pickOthers, resizeImage
+  components/
+    WordPicture.tsx      # 그림 표시: 사진 > 이모지 > 색 타일
+    GameFrame.tsx        # 상단바, 별 진행도, 완료 화면, 색종이, 버튼
+  pages/                 # Home, EditSet, SetHub
+  games/                 # 놀이 6종 + registry.ts + useRounds.ts
+scripts/e2e-smoke.cjs    # Playwright 전체 놀이 통과 테스트
+```
+
+### 3.2 데이터 모델
+
+```ts
+Word    { id, text, meaning?, emoji?, image? }   // image는 320px JPEG data URL
+WordSet { id, title, words: Word[], createdAt, updatedAt }
+```
+
+저장 위치는 localStorage 키 `kwp.sets.v1`입니다. 처음 열면 과일과 동물 샘플 단어장 2개가 들어갑니다.
+2단계에서 서버 저장으로 옮길 때는 `storage.ts`의 `useWordSets()`만 바꾸고 나머지는 그대로 두는 것이 목표입니다.
+
+### 3.3 라우팅
+
+해시 라우터입니다. 정적 호스팅에서 새로고침해도 404가 나지 않게 하려는 선택입니다.
+
+| 경로 | 화면 |
+|---|---|
+| `#/` | 단어장 목록 |
+| `#/new` | 새 단어장 |
+| `#/edit/:id` | 단어장 고치기 |
+| `#/set/:id` | 놀이 선택 |
+| `#/play/:id/:gameId` | 놀이 |
+
+### 3.4 새 놀이 추가하는 법
+
+1. `src/games/NewGame.tsx`를 만듭니다. `GameProps`(`set`, `onRestart`)를 받고, `GameFrame`으로 감쌉니다.
+2. `src/games/registry.ts`의 `GAMES` 배열에 항목을 추가합니다. 놀이 선택 화면에는 자동으로 나타납니다.
+3. 한 판을 10문제로 끊는 놀이는 `useRounds(words)`를 쓰면 됩니다.
+
+### 3.5 놀이 6종
+
+| id | 이름 | 핵심 동작 |
+|---|---|---|
+| `cards` | 낱말 카드 | 그림이나 단어를 누르면 발음, 단어를 누르면 철자 읽기 |
+| `listen` | 듣고 고르기 | 소리를 듣고 그림 4개 중 선택 |
+| `memory` | 짝 맞추기 | 그림 카드와 단어 카드 짝. 최대 6쌍 |
+| `first` | 첫 글자 찾기 | 첫 글자 3지선다. 그림 없는 단어는 `?` 타일 (정답 노출 방지) |
+| `spell` | 철자 퍼즐 | 섞인 글자를 순서대로 누름. 2번 틀리면 힌트 |
+| `balloon` | 풍선 터뜨리기 | 들린 단어가 적힌 풍선 선택. 2번 틀리면 그림 힌트 |
+
+공통 규칙: 틀려도 감점이 없고, 맞을 때까지 다시 고를 수 있습니다. 정답이면 효과음, 별, 발음을 한 번 더 들려줍니다.
+
+### 3.6 구현하며 지킨 규칙
+
+- 터치 대상은 넉넉하게(최소 52px, 놀이 버튼은 100px 이상)
+- 라운드가 바뀔 때의 상태 초기화는 `useEffect`가 아니라 렌더 중 `roundId` 비교로 처리함 (깜빡임 방지)
+- 애니메이션은 `prefers-reduced-motion`을 존중함
+- 외부 이미지, 음성 파일 없음. 외부 요청은 Google Fonts(Jua, Fredoka)뿐
+
+## 4. 한 일 (완료)
+
+- GitHub 계정 연결, 비공개 저장소 `hclee-gemini/kids-word-play` 생성
+- Vite + React + TS 프로젝트 구성, 빌드 통과(`npm run build`)
+- 단어 입력(`apple 사과`, `ice cream - 아이스크림` 등), 단어장 편집, 사진 업로드와 이모지 직접 지정
+- 놀이 6종 구현
+- 효과음, 별 효과, 완료 화면(색종이)
+- 브라우저 테스트: iPad 크기(1180x820)에서 6개 놀이를 끝까지 통과, 폰(390x844)에서 가로 넘침 없음, 콘솔 오류 없음
+  - 테스트 중 고친 문제: 그림 없는 긴 단어가 중간에서 잘림, 첫 글자 놀이에서 정답 글자가 타일에 노출됨
+- 이 문서와 `README.md`, `CLAUDE.md` 정리
+
+## 5. 해야 할 일
+
+### 5.1 먼저 확인할 것 (사용자 도움 필요)
+
+1. **Cloudflare 배포 확인.** push 후 2분간 GitHub 커밋에 Cloudflare 빌드 상태가 나타나지 않았고, 이 세션은 배포 정보를 읽을 권한이 없어 확인하지 못했습니다.
+   - 사용자에게 `*.pages.dev` 주소, 또는 Cloudflare의 빌드 오류 메시지를 받을 것
+   - 새 Cloudflare 화면은 Workers가 기본일 수 있음. Workers로 연결됐다면 `wrangler.jsonc`(정적 에셋 설정)를 추가해야 함
+   - Pages 설정값: Build command `npm run build`, Output `dist`, Node 22
+2. **실제 태블릿 확인.** 자동 테스트로는 소리를 들을 수 없었습니다. 확인할 것:
+   - 발음 음성이 자연스러운지, 기기에 영어 음성이 있는지
+   - iPad Safari는 사용자 터치 없이 소리를 막는 경우가 있음. 놀이 화면 진입 후 첫 발음이 안 나오면 "시작" 버튼을 두는 방식으로 고칠 것
+   - 이모지 모양은 기기마다 다름
+3. **가정한 항목 확인** (2장 표). 특히 사용자가 부모인지 선생님인지, 연령대를 확정할 것
+
+### 5.2 2단계: 서버와 AI 생성
+
+- Cloudflare Workers(Hono) + D1 + R2 구성, `wrangler.jsonc` 추가
+- 단어장 서버 저장과 **공유 링크**. 서버 전에 JSON 내보내기와 가져오기를 먼저 넣어도 좋음
+- Workers AI로 단어별 그림 생성(스타일 일관성 확인 필요), TTS로 발음 생성, 결과는 R2에 캐싱해서 같은 단어는 다시 만들지 않기
+- 그림이 이모지에 없는 단어의 처리: AI 생성 또는 이미지 검색
+- 한글 뜻 자동 채우기 (선택)
+- 사진 업로드를 localStorage의 data URL에서 R2로 이전
+- AI로 만든 이미지가 아이에게 적합한지 걸러내는 방법 정하기
+
+### 5.3 3단계: 계정과 학습 기록
+
+- 로그인, 아이별 프로필
+- 학습 기록(맞춘 횟수, 어려워하는 단어)과 부모, 선생님용 리포트
+- 어려운 단어를 더 자주 내는 적응형 출제
+- 인쇄용 워크시트(PDF): 따라 쓰기, 색칠하기, 선 잇기
+- 선생님용: 반 단위 단어장 공유
+
+### 5.4 놀이와 품질 개선 후보
+
+- 놀이 추가: 빙고, 숨은 그림 찾기, 끌어다 놓기 철자, 단어-그림 선 잇기
+- 설정: 효과음과 발음 속도, 한 판 문제 수, 한글 뜻 표시 여부
+- 아이가 실수로 나가거나 지우지 않도록 부모용 잠금(단어장 편집과 삭제)
+- 홈 화면에 추가하는 PWA와 오프라인 사용
+- 이모지 사전 확장, 다중 의미 단어 처리
+- 테스트: 단위 테스트(parse, emoji)와 `scripts/e2e-smoke.cjs`를 CI(GitHub Actions)에 연결
+- 접근성: 소리 없이도 진행 가능한지, 색 대비 점검
+
+## 6. 알려진 한계
+
+- 단어장이 브라우저 안에만 있어 기기 간 공유가 안 되고, 브라우저 데이터를 지우면 사라짐
+- localStorage 용량(약 5MB) 때문에 사진을 많이 올리면 저장이 실패함. 이때 오류 메시지는 표시함
+- 영어로 시작하지 않는 항목(한글만 입력 등)은 건너뜀. 편집 화면에 안내 문구가 나옴
+- 이모지 사전에 없는 단어는 첫 글자 타일로 표시됨 (예: xylophone)
+- 발음은 기기 음성에 의존해 품질이 제각각임
+- 자동 테스트가 소리를 검증하지 못함
+
+## 7. 개발과 테스트 방법
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # tsc + vite build -> dist/
+npm run preview -- --port 4173 --strictPort
+```
+
+전체 놀이 통과 테스트 (이 환경처럼 Playwright가 설치된 곳에서):
+
+```bash
+npm run build && (npx vite preview --port 4173 --strictPort &)
+mkdir -p /tmp/shots && node scripts/e2e-smoke.cjs /tmp/shots
+```
+
+- 스크립트는 새 단어장을 만들고 6개 놀이를 끝까지 풀고, 폰 화면까지 확인한 뒤 `ERRORS: none`을 출력합니다.
+- 풍선과 힌트 타일은 계속 움직여서 Playwright의 `click()`이 "stable" 대기에서 멈춥니다. 그래서 `dispatchEvent('click')`을 씁니다.
+
+## 8. 작업 규칙 메모
+
+- 커밋은 `main`에 직접 합니다 (사용자가 PR을 요청하지 않음). PR은 사용자가 요청할 때만 만듭니다.
+- 이 환경에서 GitHub는 REST API만 되고 GraphQL은 막혀 있습니다 (`gh repo create`는 실패, `gh api -X POST user/repos`는 성공).
+- 비밀 정보(API 토큰, Cloudflare 키)는 저장소에 넣지 않습니다. Cloudflare는 Git 연동 방식이라 토큰이 필요 없습니다.
