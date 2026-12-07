@@ -27,6 +27,27 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   osc.stop(t + dur + 0.05);
 }
 
+function noise(duration: number, cutoff: number, gain: number, type: BiquadFilterType) {
+  const a = audio();
+  if (!a) return;
+  const length = Math.ceil(a.sampleRate * duration);
+  const buffer = a.createBuffer(1, length, a.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1;
+
+  const source = a.createBufferSource();
+  const filter = a.createBiquadFilter();
+  const envelope = a.createGain();
+  const time = a.currentTime;
+  source.buffer = buffer;
+  filter.type = type;
+  filter.frequency.value = cutoff;
+  envelope.gain.setValueAtTime(gain, time);
+  envelope.gain.exponentialRampToValueAtTime(0.001, time + duration);
+  source.connect(filter).connect(envelope).connect(a.destination);
+  source.start();
+}
+
 export const sfx = {
   correct() {
     tone(660, 0, 0.15, 'triangle');
@@ -40,8 +61,14 @@ export const sfx = {
     tone(520, 0, 0.08, 'sine', 0.1);
   },
   cannon() {
-    tone(310, 0, 0.08, 'triangle', 0.12);
-    tone(115, 0.03, 0.18, 'sine', 0.12);
+    noise(0.25, 640, 0.32, 'lowpass');
+    tone(94, 0, 0.28, 'triangle', 0.17);
+    tone(170, 0, 0.09, 'sine', 0.11);
+  },
+  splash() {
+    noise(0.36, 1050, 0.19, 'bandpass');
+    tone(390, 0.09, 0.12, 'sine', 0.07);
+    tone(540, 0.16, 0.1, 'sine', 0.05);
   },
   slice() {
     tone(780, 0, 0.08, 'triangle', 0.12);

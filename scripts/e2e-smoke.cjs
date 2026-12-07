@@ -181,6 +181,9 @@ const OUT = process.argv[2];
   await shot('15-pirate-a');
   const startPosition = (await ship.boundingBox()).x;
   await page.waitForFunction(() => window.spokenWords.length > 0);
+  assert.equal(await targets.count(), 0, 'submarines wait for pronunciation');
+  await page.evaluate(() => window.finishSpeech());
+  await targets.first().waitFor();
   const firstTarget = await page.evaluate(() => window.spokenWords.at(-1));
   const wrongTarget = targets.filter({ hasNotText: new RegExp(`^${firstTarget}$`) }).first();
   for (let i = 0; i < 2; i++) {
@@ -197,10 +200,13 @@ const OUT = process.argv[2];
     // Replay from the speaker so the answer comes from the same audio path as the player's.
     await page.getByRole('button', { name: '단어 듣기' }).tap();
     const spoken = await page.evaluate(() => window.spokenWords.at(-1));
+    await page.evaluate(() => window.finishSpeech());
     const target = sea.getByRole('button', { name: spoken, exact: true });
     await target.tap();
     await sea.locator('.pirate-shot').waitFor({ state: 'attached' });
+    assert.equal(await sea.locator('.pirate-muzzle-flash').count(), 1);
     await sea.locator('.pirate-target.hit').waitFor();
+    assert.equal(await sea.locator('.pirate-splash').count(), 1);
     assert.ok(await target.isDisabled(), 'additional shots are locked while a hit is showing');
     if (round === 0) await shot('15-pirate-hit');
     await sea.locator('.pirate-target.hit').waitFor({ state: 'detached' });

@@ -837,37 +837,78 @@ h2 {
   animation: pop-in 0.3s;
 }
 .pirate-sea {
-  --ship-width: clamp(132px, 24cqw, 200px);
+  --ship-width: clamp(132px, 25cqw, 208px);
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: start;
-  min-height: clamp(350px, 54dvh, 480px);
+  min-height: clamp(390px, 59dvh, 500px);
   overflow: hidden;
-  padding: clamp(16px, 5cqw, 38px);
-  border: 3px solid #7bcddd;
+  padding: clamp(14px, 3.7cqw, 30px);
+  border: 3px solid #76cddd;
   border-radius: 30px;
   background:
-    radial-gradient(circle at 86% 15%, #ffe8a3 0 30px, transparent 31px),
-    linear-gradient(#b4eff9 0 36%, #4fc9dd 36%, #188aa8 100%);
+    radial-gradient(circle at 78% 12%, #ffe293 0 26px, #fff2b566 27px 34px, transparent 35px),
+    linear-gradient(#8bd7f4, #d5f8fb 28%, #43bacd 28%, #0d729c 94%, #136889);
+}
+.pirate-scenery,
+.pirate-scenery > div {
+  position: absolute;
+  pointer-events: none;
+}
+.pirate-scenery {
+  z-index: -1;
+  inset: 0;
+}
+.pirate-clouds {
+  inset: 4% 0 72%;
+  background:
+    radial-gradient(ellipse 43px 12px at 75px 31px, #fff9 97%, transparent),
+    radial-gradient(ellipse 22px 15px at 72px 23px, #fff9 97%, transparent),
+    radial-gradient(ellipse 34px 9px at 242px 49px, #fff9 97%, transparent);
+  background-size: 340px 100%;
+  animation: pirate-drift 22s linear infinite;
+  --drift: 340px;
+}
+.pirate-islands {
+  inset: 16% 0 72%;
+  background:
+    radial-gradient(ellipse 64px 30px at 82px 111%, #559ca3 97%, transparent),
+    radial-gradient(ellipse 105px 34px at 145px 113%, #71b3ab 98%, transparent),
+    radial-gradient(ellipse 53px 26px at 330px 111%, #75b8b2 98%, transparent);
+  background-size: 420px 100%;
+  animation: pirate-drift 19s linear infinite;
+  --drift: 420px;
 }
 .pirate-waves {
-  position: absolute;
-  z-index: -1;
-  inset: 43% 0 0;
-  background: radial-gradient(ellipse 20px 5px at 30px 21px, #d7fbff8c 92%, transparent 100%) 0 0 / 83px 51px;
-  animation: pirate-water 5s linear infinite;
+  inset: 31% 0 0;
+  background:
+    radial-gradient(ellipse 23px 5px at 45px 17px, #d2fcffb5 93%, transparent) 0 0 / 126px 67px,
+    radial-gradient(ellipse 36px 6px at 40px 38px, #a7eff066 93%, transparent) 0 0 / 126px 67px,
+    radial-gradient(ellipse 34px 12px at 92px 49px, #09577639 93%, transparent) 0 0 / 126px 67px;
+  animation: pirate-drift 4s linear infinite;
+  --drift: 126px;
 }
-@keyframes pirate-water {
-  to { background-position-x: -83px; }
+.pirate-sea::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 14%;
+  background: radial-gradient(ellipse 68px 8px at 85px 18px, #c7f5f6c0 94%, transparent) 0 0 / 174px 28px;
+  animation: pirate-drift 3s linear infinite;
+  --drift: 174px;
+  pointer-events: none;
+}
+@keyframes pirate-drift {
+  to { background-position-x: var(--drift); }
 }
 .pirate-targets {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  justify-items: stretch;
-  align-content: start;
-  gap: 12px;
-  padding-bottom: 150px;
+  gap: clamp(8px, 2cqw, 15px);
+  margin-top: clamp(74px, 13dvh, 108px);
+  padding-bottom: calc(var(--ship-width) * 0.66);
 }
 .pirate-target {
   position: relative;
@@ -876,37 +917,133 @@ h2 {
   min-height: 92px;
   min-width: 0;
   align-items: center;
-  padding: 12px 8px;
-  border: 3px solid #ad7434;
-  border-radius: 16px;
-  background: #fff1cb;
-  box-shadow: 0 5px 0 #8e633a;
-  color: #503018;
+  padding-block: 13px 7px;
+  color: #253541;
 }
-.pirate-target.hit {
-  border-color: #23854e;
-  background: #d9f7dc;
-  box-shadow: 0 5px 0 #23854e;
+.pirate-surface {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  animation: pirate-surface 0.57s cubic-bezier(0.2, 0.75, 0.3, 1.18) var(--surface-delay) both;
 }
-.pirate-target.miss {
-  border-color: #d36250;
-  animation: shake 0.35s;
+@keyframes pirate-surface {
+  from { transform: translateY(42px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pirate-surface::after {
+  content: '';
+  position: absolute;
+  inset: auto 4% -5px;
+  height: 12px;
+  border: 3px solid #d9feffbd;
+  border-radius: 50%;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.pirate-sub {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  padding: 8px 10px;
+  border: 3px solid #2a4b5c;
+  border-radius: 48px 54% 54% 48px;
+  background: linear-gradient(#fff5, transparent 30%, #14243430 94%), var(--sub-color);
+  box-shadow: inset 0 -6px #163e4b37, 0 5px 0 #0b5d8773;
+}
+.pirate-sub::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 13px;
+  top: -13px;
+  left: 35%;
+  border: 3px solid #2a4b5c;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: var(--sub-color);
+}
+.pirate-sub::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 8px;
+  border: solid #2a4b5c;
+  border-width: 4px 0 0 4px;
+  border-radius: 4px 3px 0 0;
+  top: -20px;
+  left: calc(35% + 8px);
 }
 .pirate-word {
+  max-width: 100%;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: #fff6db;
   font-family: var(--font-en);
-  font-size: clamp(1.15rem, 4cqw, 1.8rem);
+  font-size: clamp(1.12rem, 3.2cqw, 1.68rem);
   font-weight: 700;
+  line-height: 1.18;
   overflow-wrap: anywhere;
+}
+.pirate-target.miss .pirate-sub {
+  animation: shake 0.35s;
+}
+.pirate-target.hit .pirate-sub {
+  animation: pirate-sink 0.95s ease-in both;
+}
+@keyframes pirate-sink {
+  18% { transform: translateY(-5px) rotate(-8deg); opacity: 1; }
+  to { transform: translateY(58px) rotate(26deg) scale(0.75); opacity: 0; }
 }
 .pirate-hit {
   position: absolute;
-  top: 2px;
-  right: 8px;
+  z-index: 3;
+  top: 13%;
+  right: 14%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e2ffe5;
   color: #18794e;
+  box-shadow: 0 2px 0 #11749950;
+}
+.pirate-splash {
+  position: absolute;
+  z-index: 2;
+  inset: 44% 12% auto;
+  height: 34px;
+  border: 4px solid #e7ffff;
+  border-radius: 50%;
+  animation: pirate-splash-ring 0.8s ease-out both;
+  pointer-events: none;
+}
+@keyframes pirate-splash-ring {
+  from { transform: scale(0.65); }
+  to { transform: scale(1.26); opacity: 0; }
+}
+.pirate-splash > span {
+  position: absolute;
+  left: 45%;
+  top: 50%;
+  width: 9px;
+  height: 18px;
+  border-radius: 55% 45% 55% 45%;
+  background: #e6fcff;
+  animation: pirate-drop 0.62s ease-out both;
+  --drop-x: 0px;
+}
+.pirate-splash > span:first-child { --drop-x: -36px; }
+.pirate-splash > span:last-child { --drop-x: 37px; }
+@keyframes pirate-drop {
+  58% { transform: translate(var(--drop-x), -46px) rotate(28deg); }
+  to { transform: translate(calc(var(--drop-x) * 1.2), 14px); opacity: 0; }
 }
 .pirate-course {
   position: absolute;
-  inset: auto calc(var(--ship-width) + 12px) 16px 12px;
+  inset: auto calc(var(--ship-width) + 16px) 22px 14px;
   height: calc(var(--ship-width) * 0.68);
   pointer-events: none;
 }
@@ -916,16 +1053,19 @@ h2 {
   left: var(--ship-progress);
   width: var(--ship-width);
   height: 100%;
-  transition: left 0.8s ease-out;
+  transition: left 0.9s ease-out;
+}
+.pirate-vessel {
+  position: relative;
+  width: 100%;
+  height: 100%;
   animation: pirate-sail 2.6s ease-in-out infinite;
 }
-.pirate-ship.firing {
-  animation-play-state: paused;
-}
 @keyframes pirate-sail {
-  50% { transform: translate(9px, -5px); }
+  0%, 100% { transform: translateY(4px) rotate(-4deg); }
+  50% { transform: translateY(-9px) rotate(5deg); }
 }
-.pirate-ship span {
+.pirate-vessel span {
   position: absolute;
 }
 .pirate-mast {
@@ -989,20 +1129,39 @@ h2 {
   border-radius: 50%;
   background: #ebffffa0;
 }
+.pirate-fire {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
 .pirate-shot {
   position: absolute;
-  z-index: 2;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background: #2c3b56;
-  box-shadow: inset 3px 3px #627998, 0 0 0 4px #ffdd8977;
-  pointer-events: none;
-  animation: pirate-shot 420ms ease-out both;
+  background: #23374b;
+  box-shadow: inset 4px 3px #587589, 0 0 0 4px #ffd98390;
+  animation: pirate-shot 480ms ease-out both;
 }
 @keyframes pirate-shot {
   from { transform: translate(-50%, -50%); }
+  46% { transform: translate(calc(var(--shot-x) * 0.55 - 50%), calc(var(--shot-y) * 0.72 - 40px - 50%)); }
   to { transform: translate(calc(var(--shot-x) - 50%), calc(var(--shot-y) - 50%)); }
+}
+.pirate-muzzle-flash {
+  position: absolute;
+  width: 39px;
+  height: 39px;
+  background: radial-gradient(circle, #fff8cd 0 25%, #ffd26b 32%, #fa793a 74%);
+  clip-path: polygon(50% 0, 62% 34%, 100% 23%, 76% 50%, 100% 74%, 62% 66%, 50% 100%, 38% 66%, 0 78%, 24% 50%, 0 22%, 38% 34%);
+  animation: pirate-flash 0.3s ease-out both;
+}
+@keyframes pirate-flash {
+  from { transform: translate(-50%, -50%) scale(0.55); }
+  42% { transform: translate(-50%, -50%) scale(1.12); }
+  to { transform: translate(-50%, -50%) scale(1.38); opacity: 0; }
 }
 .pirate-feedback {
   min-height: 1.25em;
@@ -1298,10 +1457,13 @@ h2 {
   }
   .pirate-targets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-bottom: 112px;
+    padding-bottom: 100px;
   }
   .pirate-target {
-    min-height: 68px;
+    min-height: 74px;
+  }
+  .pirate-sub {
+    min-height: 54px;
   }
   .pirate-prompt .speak {
     width: 56px;
