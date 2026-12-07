@@ -25,11 +25,12 @@ function Routes({ settings, updateSettings }: { settings: PlaySettings; updateSe
   const [page, a, b] = useRoute();
   switch (page) {
     case 'new':
-      return <EditSet />;
-    case 'edit':
-      return <EditSet key={a} id={a} />;
+    case 'edit': {
+      const id = page === 'edit' ? a : undefined;
+      return <EditSet key={id ?? 'new'} id={id} settings={settings} updateSettings={updateSettings} />;
+    }
     case 'set':
-      return <SetHub id={a} settings={settings} updateSettings={updateSettings} />;
+      return <SetHub id={a} hidePictures={settings.hidePictures} />;
     case 'play':
       return <Play key={`${a}/${b}`} setId={a} gameId={b} hidePictures={settings.hidePictures} />;
     default:

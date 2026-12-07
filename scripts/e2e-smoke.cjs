@@ -92,6 +92,11 @@ const OUT = process.argv[2];
   assert.equal(await page.getByText('짝 맞추기', { exact: true }).count(), 0);
   assert.equal(await page.locator('.game-card').filter({ hasText: '낱말 베기' }).locator('.game-icon').innerText(), '⚔️');
 
+  assert.equal(await page.locator('.play-options').count(), 0);
+  const edit = page.getByRole('button', { name: '단어장 고치기' });
+  assert.equal(await edit.innerText(), '⚙️');
+  await edit.tap();
+  await page.getByRole('heading', { name: '단어장 고치기' }).waitFor();
   await page.getByRole('radio', { name: '휴대폰용' }).check();
   const screen = page.locator('.app-screen');
   assert.equal(await screen.getAttribute('data-device'), 'phone');
@@ -106,8 +111,11 @@ const OUT = process.argv[2];
   await page.reload();
   assert.ok(await page.getByRole('radio', { name: phone ? '휴대폰용' : '태블릿용' }).isChecked());
   assert.ok(await page.getByRole('radio', { name: hidePictures ? '그림 가리기' : '그림 보기' }).isChecked());
-  assert.equal(await page.locator('.word-strip .pic').count() > 0, !hidePictures);
   await shot('04-play-settings');
+  await page.getByRole('button', { name: '뒤로' }).tap();
+  await page.locator('.word-strip').waitFor();
+  assert.equal(await page.locator('.play-options').count(), 0);
+  assert.equal(await page.locator('.word-strip .pic').count() > 0, !hidePictures);
 
   async function play(game, solver, name) {
     await page.goto(`${B}#/play/${setId}/${game}`); await page.waitForTimeout(700);

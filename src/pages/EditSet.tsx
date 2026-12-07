@@ -4,12 +4,19 @@ import { WordPicture } from '../components/WordPicture';
 import { findColorClipart, needsClipart } from '../lib/clipart';
 import { findEmoji } from '../lib/emoji';
 import { parseWordList } from '../lib/parse';
+import type { PlaySettings } from '../lib/playSettings';
 import { go } from '../lib/router';
 import { useWordSets } from '../lib/storage';
 import type { Word, WordSet } from '../lib/types';
 import { resizeImage, uid } from '../lib/utils';
 
-export default function EditSet({ id }: { id?: string }) {
+interface Props {
+  id?: string;
+  settings: PlaySettings;
+  updateSettings: (next: PlaySettings) => void;
+}
+
+export default function EditSet({ id, settings, updateSettings }: Props) {
   const store = useWordSets();
   const original = id ? store.get(id) : undefined;
   const [draft, setDraft] = useState<WordSet>(
@@ -134,6 +141,33 @@ export default function EditSet({ id }: { id?: string }) {
       </header>
 
       <fieldset className="edit-fields" disabled={saving}>
+        {original && (
+          <div className="play-options">
+            <fieldset>
+              <legend>화면</legend>
+              <label>
+                <input type="radio" name="device" checked={settings.device === 'tablet'} onChange={() => updateSettings({ ...settings, device: 'tablet' })} />
+                태블릿용
+              </label>
+              <label>
+                <input type="radio" name="device" checked={settings.device === 'phone'} onChange={() => updateSettings({ ...settings, device: 'phone' })} />
+                휴대폰용
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>난이도</legend>
+              <label>
+                <input type="radio" name="difficulty" checked={!settings.hidePictures} onChange={() => updateSettings({ ...settings, hidePictures: false })} />
+                그림 보기
+              </label>
+              <label>
+                <input type="radio" name="difficulty" checked={settings.hidePictures} onChange={() => updateSettings({ ...settings, hidePictures: true })} />
+                그림 가리기
+              </label>
+            </fieldset>
+          </div>
+        )}
+
         <label className="field">
           <span>단어장 이름</span>
           <input value={draft.title} placeholder="예: 과일, 3월 1주차" onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
