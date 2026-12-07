@@ -55,31 +55,40 @@ const OUT = process.argv[2];
     if (await page.$('.choice.right')) await page.waitForTimeout(1300);
   }, '11-listen');
 
-  // memory: flip a card, then find its partner by matching label
-  await page.goto(`${B}#/play/${setId}/memory`); await page.waitForTimeout(600); await shot('12-memory-a');
-  const n = (await page.$$('.mcard')).length;
-  const labels = await page.$$eval('.mcard', (els) => els.map((e) => {
-    const f = e.querySelector('.mcard-front');
-    return (f.querySelector('.mcard-text')?.innerText || f.querySelector('.pic')?.getAttribute('aria-label') || f.querySelector('img')?.alt || '').trim();
-  }));
-  const done = new Set();
-  for (let i = 0; i < n; i++) {
-    if (done.has(i)) continue;
-    const j = labels.findIndex((l, k) => k !== i && l === labels[i]);
-    await page.tap(`.mcard >> nth=${i}`); await page.waitForTimeout(300);
-    if (i === 0) {
-      // deliberately miss once to test the shake/flip-back path
-      const wrong = labels.findIndex((l) => l !== labels[0]);
-      await page.tap(`.mcard >> nth=${wrong}`); await page.waitForTimeout(700); await shot('12-memory-miss');
-      await page.waitForTimeout(800);
-      await page.tap(`.mcard >> nth=${i}`); await page.waitForTimeout(300);
-    }
-    await page.tap(`.mcard >> nth=${j}`); await page.waitForTimeout(800);
-    done.add(i); done.add(j);
-    if (done.size === 4) await shot('12-memory-b');
+  await page.goto(`${B}#/play/${setId}/memory`);
+  const currentWord = page.locator('.match-word[aria-current="true"]');
+  const pictures = page.locator('.match-picture');
+  await currentWord.waitFor({ state: 'visible' });
+  const pairCount = await pictures.count();
+  assert.equal(pairCount, 6);
+  assert.equal(await page.locator('.match-word').count(), pairCount);
+  const pictureBox = await pictures.first().boundingBox();
+  const wordBox = await currentWord.boundingBox();
+  assert.ok(pictureBox.x + pictureBox.width <= wordBox.x, 'pictures belong to the left of the words');
+  await shot('12-memory-a');
+
+  const firstWord = await currentWord.innerText();
+  const wrongPicture = await pictures.evaluateAll((buttons, word) =>
+    buttons.findIndex((button) => button.getAttribute('aria-label') !== word), firstWord);
+  await pictures.nth(wrongPicture).tap();
+  await page.locator('.match-picture.wrong').waitFor({ state: 'visible' });
+  assert.equal(await currentWord.innerText(), firstWord);
+  assert.equal(await page.locator('.match-picture.matched').count(), 0);
+  await shot('12-memory-miss');
+
+  for (let i = 0; i < pairCount; i++) {
+    assert.equal(await currentWord.count(), 1);
+    const picture = page.getByRole('button', { name: await currentWord.innerText(), exact: true });
+    await picture.tap();
+    assert.ok(await picture.isDisabled(), 'matched picture can no longer be selected');
+    if (i === 0) await shot('12-memory-b');
   }
-  await page.waitForTimeout(1800);
-  assert.ok(await page.$('.finished'), 'memory did not finish'); console.log('memory finished'); await shot('12-memory-z');
+  await page.locator('.finished').waitFor({ state: 'visible' });
+  console.log('memory finished');
+  await shot('12-memory-z');
+  await page.getByRole('button', { name: /다시 하기/ }).tap();
+  await currentWord.waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.match-picture:enabled').count(), pairCount);
 
   await play('first', async () => {
     const btns = await page.$$('.letter-btn:not([disabled])');

@@ -590,64 +590,57 @@ h2 {
   font-size: 1.6rem;
 }
 
-/* ---------- memory ---------- */
-.memory {
+/* ---------- matching ---------- */
+.matching {
+  width: min(100%, 680px);
   display: grid;
-  gap: 14px;
-  width: min(100%, 900px);
+  gap: 12px;
+  text-align: center;
 }
-.mcard {
-  aspect-ratio: 4 / 3;
-  perspective: 800px;
+.match-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px clamp(12px, 4vw, 40px);
 }
-.mcard-inner {
+.match-picture,
+.match-word {
   position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.4s;
-  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 4px 28px;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
 }
-.mcard.open .mcard-inner {
-  transform: rotateY(180deg);
-}
-.mcard-back,
-.mcard-front {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 22px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow: var(--shadow);
-}
-.mcard-back {
-  background: repeating-linear-gradient(45deg, #ff9f5a, #ff9f5a 14px, #ff8a3d 14px, #ff8a3d 28px);
-  color: #fff;
+.match-word {
+  padding-inline: 10px;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: 3rem;
+  font-size: clamp(1.15rem, 4vw, 2rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
-.mcard-front {
-  background: #fff;
-  transform: rotateY(180deg);
+.match-word.current {
+  background: #ffe6a6;
+  border-color: #e17a25;
 }
-.mcard.matched .mcard-front {
-  background: #e6f9ee;
-  outline: 4px solid var(--good);
-}
-.mcard.shake .mcard-front {
+.match-picture.wrong {
+  border-color: var(--bad);
   animation: shake 0.4s;
 }
-.mcard-text {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: clamp(1.4rem, 3.4vw, 2.4rem);
-  padding: 0 8px;
-  text-align: center;
+.match-picture.matched,
+.match-word.matched {
+  background: #e6f9ee;
+  border-color: var(--good);
+}
+.match-word.matched {
+  padding-right: 24px;
+}
+.match-check {
+  position: absolute;
+  right: 8px;
+  color: #18794e;
 }
 
 /* ---------- first letter ---------- */
@@ -1023,16 +1016,6 @@ h2 {
   .choices {
     width: min(100%, 460px);
     gap: 12px;
-  }
-  .memory {
-    gap: 8px;
-  }
-  .mcard {
-    min-height: 52px;
-  }
-  .mcard-text {
-    padding: 0 4px;
-    font-size: clamp(0.85rem, 3.6vw, 1.25rem);
   }
   .balloon-string {
     height: 28px;

@@ -20,7 +20,7 @@ export interface GameInfo {
 export const GAMES: GameInfo[] = [
   { id: 'cards', title: '낱말 카드', subtitle: '보고 듣고 익히기', icon: '🃏', color: '#ffd6a5', minWords: 1, component: lazy(() => import('./Flashcards')) },
   { id: 'listen', title: '듣고 고르기', subtitle: '소리 듣고 그림 찾기', icon: '👂', color: '#caffbf', minWords: 2, component: lazy(() => import('./ListenChoose')) },
-  { id: 'memory', title: '짝 맞추기', subtitle: '그림과 단어 짝 찾기', icon: '🧠', color: '#bdb2ff', minWords: 2, component: lazy(() => import('./Memory')) },
+  { id: 'memory', title: '짝 맞추기', subtitle: '강조된 단어의 그림 찾기', icon: '🧠', color: '#bdb2ff', minWords: 2, component: lazy(() => import('./Memory')) },
   { id: 'first', title: '첫 글자 찾기', subtitle: '_pple 빈칸 채우기', icon: '🔤', color: '#9bf6ff', minWords: 1, component: lazy(() => import('./FirstLetter')) },
   { id: 'spell', title: '철자 퍼즐', subtitle: '글자 순서대로 누르기', icon: '🧩', color: '#ffc6ff', minWords: 1, component: lazy(() => import('./Spelling')) },
   { id: 'balloon', title: '풍선 터뜨리기', subtitle: '듣고 단어 읽기', icon: '🎈', color: '#fdffb6', minWords: 2, component: lazy(() => import('./Balloons')) },

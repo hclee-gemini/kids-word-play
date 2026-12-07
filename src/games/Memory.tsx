@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { GameFrame } from '../components/GameFrame';
 import { WordPicture } from '../components/WordPicture';
 import { speak } from '../lib/speech';
@@ -6,85 +6,67 @@ import { sfx } from '../lib/sfx';
 import { shuffle } from '../lib/utils';
 import type { GameProps } from './registry';
 
-interface Card {
-  key: string;
-  wordId: string;
-  kind: 'pic' | 'text';
-}
-
 export default function Memory({ set, onRestart }: GameProps) {
-  const words = useMemo(() => shuffle(set.words).slice(0, Math.min(6, set.words.length)), [set.words]);
-  const cards = useMemo<Card[]>(
-    () => shuffle(words.flatMap((w) => [{ key: w.id + 'p', wordId: w.id, kind: 'pic' as const }, { key: w.id + 't', wordId: w.id, kind: 'text' as const }])),
-    [words],
-  );
-  const [open, setOpen] = useState<number[]>([]);
-  const [matched, setMatched] = useState<string[]>([]);
-  const [shake, setShake] = useState<number[]>([]);
-  const lock = useRef(false);
+  const words = useMemo(() => shuffle(set.words).slice(0, 6), [set.words]);
+  const pictures = useMemo(() => shuffle(words), [words]);
+  const [matchedCount, setMatchedCount] = useState(0);
+  const [wrongId, setWrongId] = useState<string>();
   const [finished, setFinished] = useState(false);
+  const target = words[matchedCount];
+  const matchedIds = new Set(words.slice(0, matchedCount).map((word) => word.id));
+
   useEffect(() => {
-    if (matched.length !== words.length) return;
-    const t = setTimeout(() => setFinished(true), 1200);
-    return () => clearTimeout(t);
-  }, [matched.length, words.length]);
+    if (target) return;
+    const timer = setTimeout(() => setFinished(true), 900);
+    return () => clearTimeout(timer);
+  }, [target]);
 
-  const flip = (idx: number) => {
-    if (lock.current || open.includes(idx) || matched.includes(cards[idx].wordId)) return;
-    sfx.flip();
-    const card = cards[idx];
-    const w = words.find((x) => x.id === card.wordId)!;
-    if (card.kind === 'text') speak(w.text);
-    const next = [...open, idx];
-    setOpen(next);
-    if (next.length < 2) return;
+  const choose = (id: string) => {
+    if (!target || matchedIds.has(id)) return;
 
-    lock.current = true;
-    const [a, b] = next;
-    if (cards[a].wordId === cards[b].wordId) {
-      setTimeout(() => {
-        sfx.correct();
-        speak(w.text);
-        setMatched((m) => [...m, card.wordId]);
-        setOpen([]);
-        lock.current = false;
-      }, 450);
-    } else {
-      setTimeout(() => {
-        sfx.wrong();
-        setShake([a, b]);
-      }, 500);
-      setTimeout(() => {
-        setOpen([]);
-        setShake([]);
-        lock.current = false;
-      }, 1200);
+    if (id !== target.id) {
+      setWrongId(id);
+      sfx.wrong();
+      return;
     }
+
+    setWrongId(undefined);
+    setMatchedCount(matchedCount + 1);
+    sfx.correct();
+    speak(target.text);
   };
 
-  const cols = cards.length <= 4 ? 2 : cards.length <= 6 ? 3 : 4;
-
   return (
-    <GameFrame title="짝 맞추기" setId={set.id} progress={matched.length} total={words.length} finished={finished} onRestart={onRestart}>
-      <div className="memory" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {cards.map((c, idx) => {
-          const w = words.find((x) => x.id === c.wordId)!;
-          const isMatched = matched.includes(c.wordId);
-          const isOpen = open.includes(idx) || isMatched;
-          return (
-            <button
-              key={c.key}
-              className={`mcard ${isOpen ? 'open' : ''} ${isMatched ? 'matched' : ''} ${shake.includes(idx) ? 'shake' : ''}`}
-              onClick={() => flip(idx)}
-              aria-label={isOpen ? w.text : '카드'}
-            >
-              <div className="mcard-inner">
-                <div className="mcard-back">?</div>
-                <div className="mcard-front">{c.kind === 'pic' ? <WordPicture word={w} size="min(15vh, 13vw)" fallback="letter" /> : <span className="mcard-text">{w.text}</span>}</div>
-              </div>
-            </button>
-          );
-        })}
+    <GameFrame title="짝 맞추기" setId={set.id} progress={matchedCount} total={words.length} finished={finished} onRestart={onRestart}>
+      <div className="matching">
+        <p className="hint" role="status">
+          {wrongId ? '한 번 더 골라 봐요' : '강조된 단어의 그림을 골라요'}
+        </p>
+        <div className="match-board">
+          {words.map((word, index) => {
+            const picture = pictures[index];
+            const pictureMatched = matchedIds.has(picture.id);
+            const wordMatched = index < matchedCount;
+            const isCurrent = index === matchedCount;
+            return (
+              <Fragment key={word.id}>
+                <button
+                  className={`match-picture ${pictureMatched ? 'matched' : wrongId === picture.id ? 'wrong' : ''}`}
+                  onClick={() => choose(picture.id)}
+                  disabled={!target || pictureMatched}
+                  aria-label={picture.text}
+                >
+                  <WordPicture word={picture} size="clamp(42px, 7dvh, 72px)" fallback="letter" />
+                  {pictureMatched && <span className="match-check" aria-hidden="true">✓</span>}
+                </button>
+                <div className={`match-word ${wordMatched ? 'matched' : isCurrent ? 'current' : ''}`} aria-current={isCurrent || undefined}>
+                  {word.text}
+                  {wordMatched && <span className="match-check" aria-hidden="true">✓</span>}
+                </div>
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
     </GameFrame>
   );
