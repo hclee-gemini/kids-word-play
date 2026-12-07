@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { GameFrame, SpeakButton } from '../components/GameFrame';
 import { WordPicture } from '../components/WordPicture';
 import { speak } from '../lib/speech';
@@ -6,6 +6,7 @@ import { sfx } from '../lib/sfx';
 import { pickOthers, shuffle } from '../lib/utils';
 import type { GameProps } from './registry';
 import { useRounds } from './useRounds';
+import { useWordPrompt } from './useWordPrompt';
 
 const SUB_COLORS = ['#f6a04e', '#e9c04f', '#79cbbf', '#c0a3f2'];
 const SHOT_TIME = 480;
@@ -22,45 +23,17 @@ export default function PirateShip({ set, onRestart, hidePictures }: GameProps) 
   const options = useMemo(() => (word ? shuffle([word, ...pickOthers(set.words, word, 3)]) : []), [word, set.words]);
   const [shot, setShot] = useState<Shot>();
   const [misses, setMisses] = useState(0);
-  const [surfaced, setSurfaced] = useState(false);
+  const { ready: surfaced, read } = useWordPrompt(word);
   const [roundId, setRoundId] = useState(word?.id);
   const scene = useRef<HTMLDivElement>(null);
   const cannon = useRef<HTMLSpanElement>(null);
   const timer = useRef<number>();
-  const autoSpeech = useRef<number>();
-  const speechTimeout = useRef<number>();
-  const speechRun = useRef(0);
 
   if (roundId !== word?.id) {
     setRoundId(word?.id);
     setShot(undefined);
     setMisses(0);
-    setSurfaced(false);
   }
-
-  const read = useCallback(() => {
-    if (!word) return;
-    window.clearTimeout(autoSpeech.current);
-    window.clearTimeout(speechTimeout.current);
-    const run = ++speechRun.current;
-    const surface = () => {
-      if (run !== speechRun.current) return;
-      window.clearTimeout(speechTimeout.current);
-      setSurfaced(true);
-    };
-    const limit = Math.max(3000, Math.min(10000, word.text.length * 220 + 1200));
-    speechTimeout.current = window.setTimeout(surface, limit);
-    speak(word.text, { onSettled: surface });
-  }, [word]);
-
-  useEffect(() => {
-    autoSpeech.current = window.setTimeout(read, 400);
-    return () => {
-      speechRun.current++;
-      window.clearTimeout(autoSpeech.current);
-      window.clearTimeout(speechTimeout.current);
-    };
-  }, [read]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 

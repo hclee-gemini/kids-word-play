@@ -821,7 +821,8 @@ h2 {
   gap: 12px;
   width: min(100%, 840px);
 }
-.pirate-prompt {
+.pirate-prompt,
+.monster-prompt {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -829,10 +830,12 @@ h2 {
   min-height: 64px;
   text-align: center;
 }
-.pirate-prompt .speak {
+.pirate-prompt .speak,
+.monster-prompt .speak {
   flex: none;
 }
-.pirate-hint {
+.pirate-hint,
+.monster-hint {
   flex: none;
   animation: pop-in 0.3s;
 }
@@ -1163,11 +1166,228 @@ h2 {
   42% { transform: translate(-50%, -50%) scale(1.12); }
   to { transform: translate(-50%, -50%) scale(1.38); opacity: 0; }
 }
-.pirate-feedback {
+.pirate-feedback,
+.monster-feedback {
   min-height: 1.25em;
   margin: 0;
   text-align: center;
   color: #31536a;
+}
+
+/* ---------- monster slingshot ---------- */
+.monster-game {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 860px);
+}
+.monster-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(380px, 61dvh, 530px);
+  padding: clamp(14px, 4cqw, 32px) clamp(10px, 3cqw, 24px) 104px;
+  overflow: hidden;
+  border: 3px solid #8a79b3;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 50% 38%, #9a84c3 0%, #50416c 42%, #292441 78%);
+}
+.monster-hall,
+.monster-hall::before,
+.monster-hall::after {
+  position: absolute;
+  pointer-events: none;
+}
+.monster-hall {
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 35px 46px at 13% 41%, #ffca7d78 0 17%, #ffab6c22 42%, transparent 90%),
+    radial-gradient(ellipse 35px 46px at 87% 41%, #ffca7d78 0 17%, #ffab6c22 42%, transparent 90%),
+    repeating-linear-gradient(90deg, transparent 0 11%, #241c411a 11% 12%, transparent 12% 18%);
+}
+.monster-hall::before {
+  content: '';
+  width: 16%;
+  height: 40%;
+  left: 42%;
+  top: 18%;
+  border: 7px ridge #b7a4d064;
+  border-bottom: 0;
+  border-radius: 48% 48% 0 0;
+  background: #31274e;
+  box-shadow: 0 0 28px #e4c5ff29;
+}
+.monster-hall::after {
+  content: '';
+  inset: 54% 0 0;
+  background:
+    repeating-linear-gradient(0deg, #372b4f54 0 2px, transparent 2px 36px),
+    repeating-conic-gradient(from -53deg at 50% 0%, #b39bc41e 0deg 12deg, transparent 12deg 24deg),
+    linear-gradient(#614e7e, #392e52);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+}
+.monster-targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 1.8cqw, 18px);
+  margin: clamp(44px, 11dvh, 100px) auto 0;
+}
+.monster-target {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 92px;
+}
+.monster-approach {
+  display: grid;
+  min-width: 0;
+  animation: monster-approach 0.95s cubic-bezier(0.2, 0.75, 0.35, 1.05) var(--run-delay) both;
+}
+@keyframes monster-approach {
+  0% { transform: translateY(-45px) scale(0.35); opacity: 0; }
+  60% { transform: translateY(-12px) scale(0.83); opacity: 1; }
+  78% { transform: translateY(4px) scale(0.96); opacity: 1; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.monster-runner {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  animation: monster-bob 0.85s ease-in-out var(--run-delay) infinite alternate;
+}
+@keyframes monster-bob {
+  from { transform: translate(-2px, 3px) rotate(-2deg); }
+  to { transform: translate(2px, -4px) rotate(2deg); }
+}
+.monster-art {
+  display: block;
+  width: min(100%, 168px);
+  aspect-ratio: 1;
+  background: url('/monster-atlas.webp') 0 0 / 200% 200% no-repeat;
+  filter: drop-shadow(0 6px 4px #20193266);
+}
+.monster-art.vampire { background-position: 100% 0; }
+.monster-art.mummy { background-position: 0 100%; }
+.monster-art.golem { background-position: 100% 100%; }
+.monster-word {
+  position: absolute;
+  bottom: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  border: 2px solid #403252;
+  border-radius: 11px;
+  padding: 3px 8px;
+  background: #fff0cd;
+  color: #372643;
+  box-shadow: 0 2px 0 #281a3c66;
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 3.2cqw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+.monster-target.miss .monster-runner {
+  animation: shake 0.4s;
+}
+.monster-target.down .monster-runner {
+  animation: monster-fall 0.83s ease-in both;
+}
+@keyframes monster-fall {
+  18% { transform: translateY(-12px) rotate(-12deg); opacity: 1; }
+  55% { transform: translate(-8px, 21px) rotate(-57deg) scale(0.93); opacity: 1; }
+  to { transform: translate(-12px, 42px) rotate(-79deg) scale(0.78); opacity: 0; }
+}
+.monster-stars {
+  position: absolute;
+  inset: 15% 0 auto;
+  z-index: 2;
+  color: #ffe4a0;
+  text-align: center;
+  font-size: 1.65rem;
+  text-shadow: 0 0 9px #ffd279b0;
+  animation: pop-in 0.35s ease-out both;
+}
+.monster-launcher {
+  position: absolute;
+  z-index: 2;
+  bottom: -9px;
+  left: 50%;
+  width: 123px;
+  height: 99px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.monster-launcher::after {
+  content: '';
+  position: absolute;
+  inset: auto 40% 0;
+  height: 58%;
+  border: 3px solid #694037;
+  border-radius: 12px;
+  background: repeating-linear-gradient(#d49960 0 9px, #bf7a4f 9px 15px);
+}
+.monster-fork {
+  position: absolute;
+  top: 9%;
+  width: 20px;
+  height: 70%;
+  border: 3px solid #694037;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #b97750, #f0b677 63%, #cb8b58);
+  transform-origin: bottom;
+}
+.monster-fork.left { left: 42%; transform: rotate(-36deg); }
+.monster-fork.right { right: 42%; transform: rotate(36deg); }
+.monster-band {
+  position: absolute;
+  top: 15%;
+  inset-inline: 18%;
+  height: 34%;
+  border: solid #efb1a0;
+  border-width: 0 5px 5px;
+  border-radius: 0 0 52% 52%;
+  filter: drop-shadow(0 2px #6f354e55);
+}
+.monster-launcher.firing .monster-band {
+  animation: monster-twang 0.28s ease-out both;
+}
+@keyframes monster-twang {
+  from { transform: scaleY(0.35); }
+  70% { transform: scaleY(1.08); }
+  to { transform: scaleY(1); }
+}
+.monster-launch-point {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+}
+.monster-pellet {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #664887;
+  border-radius: 50%;
+  background: #ffcddf;
+  box-shadow: inset 3px 3px #fff9;
+  animation: monster-pellet var(--pellet-time) ease-out both;
+  pointer-events: none;
+}
+@keyframes monster-pellet {
+  from { transform: translate(-50%, -50%) scale(1.35); }
+  to { transform: translate(calc(var(--pellet-x) - 50%), calc(var(--pellet-y) - 50%)) scale(0.7); }
+}
+@container play-screen (max-width: 700px) {
+  .monster-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+  }
+  .monster-art {
+    width: min(85%, 140px);
+  }
 }
 
 /* ---------- word slice ---------- */
@@ -1465,7 +1685,8 @@ h2 {
   .pirate-sub {
     min-height: 54px;
   }
-  .pirate-prompt .speak {
+  .pirate-prompt .speak,
+  .monster-prompt .speak {
     width: 56px;
     height: 56px;
   }

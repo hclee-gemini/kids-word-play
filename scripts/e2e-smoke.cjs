@@ -41,7 +41,7 @@ const OUT = process.argv[2];
     return route.fulfill({ json: { sets: [...sets.values()].sort((a, b) => b.createdAt - a.createdAt) } });
   });
   await ctx.addInitScript(() => {
-    if (!/\/(balloon|slice)$/.test(location.hash)) return;
+    if (!/\/(balloon|slice|monsters)$/.test(location.hash)) return;
     window.spokenWords = [];
     speechSynthesis.speak = (utterance) => {
       window.spokenWords.push(utterance.text);
@@ -100,7 +100,7 @@ const OUT = process.argv[2];
   await page.reload();
   await page.locator('img[src="/api/clipart/103"]').waitFor({ state: 'visible' });
 
-  assert.equal(await page.locator('.game-card').count(), 6);
+  assert.equal(await page.locator('.game-card').count(), 7);
   assert.equal(await page.getByText('짝 맞추기', { exact: true }).count(), 0);
   assert.equal(await page.locator('.game-card').filter({ hasText: '낱말 베기' }).locator('.game-icon').innerText(), '⚔️');
 
@@ -253,6 +253,43 @@ const OUT = process.argv[2];
   await page.locator('.finished').waitFor();
   await shot('16-slice-z');
   console.log('word slice finished');
+
+  await page.goto(`${B}?monster-test#/play/${setId}/monsters`);
+  const hall = page.locator('.monster-stage');
+  const monsters = hall.locator('.monster-target');
+  await page.waitForFunction(() => window.spokenWords.length > 0);
+  assert.equal(await monsters.count(), 0, 'monsters wait for the pronunciation');
+  await page.evaluate(() => window.finishSpeech());
+  await monsters.first().waitFor();
+  assert.equal(await hall.locator('.monster-art').count(), 4);
+  assert.ok(await page.evaluate(async () => {
+    const art = new Image();
+    art.src = '/monster-atlas.webp';
+    await art.decode();
+    return art.naturalWidth > 0;
+  }));
+  await shot('17-monsters-a');
+
+  const firstMonster = await page.evaluate(() => window.spokenWords.at(-1));
+  await monsters.filter({ hasNotText: new RegExp(`^${firstMonster}$`) }).first().tap();
+  await hall.locator('.monster-pellet').waitFor({ state: 'attached' });
+  await page.getByText('다시 골라 봐요', { exact: true }).waitFor();
+  assert.equal(await hall.locator('.monster-target.down').count(), 0);
+
+  for (let round = 0; round < roundCount; round++) {
+    await page.getByRole('button', { name: '단어 듣기' }).tap();
+    const spoken = await page.evaluate(() => window.spokenWords.at(-1));
+    await page.evaluate(() => window.finishSpeech());
+    await hall.getByRole('button', { name: spoken, exact: true }).tap();
+    await hall.locator('.monster-pellet').waitFor({ state: 'attached' });
+    await hall.locator('.monster-target.down').waitFor();
+    assert.ok(await hall.getByRole('button', { name: spoken, exact: true }).isDisabled());
+    if (round === 0) await shot('17-monsters-hit');
+    await hall.locator('.monster-target.down').waitFor({ state: 'detached' });
+  }
+  await page.locator('.finished').waitFor();
+  await shot('17-monsters-z');
+  console.log('monster slingshot finished');
 
   assert.deepEqual(errors, []);
   console.log('ERRORS: none');

@@ -9,7 +9,7 @@
 - **목표:** 영어 단어를 입력하면 그림, 발음, 여러 놀이를 자동으로 만들어 주는 유아용 영단어 웹서비스
 - **저장소:** https://github.com/hclee-gemini/kids-word-play (기본 브랜치 `main`)
 - **인프라:** GitHub + Cloudflare Pages (무료). `main`에 push하면 자동 배포되도록 사용자가 연결함
-- **현재 단계:** 놀이 6종과 단어장 편집이 동작함. Cloudflare Worker로 OpenClipart 검색과 복구 코드 기반 단어장 서버 저장을 제공함
+- **현재 단계:** 놀이 7종과 단어장 편집이 동작함. Cloudflare Worker로 OpenClipart 검색과 복구 코드 기반 단어장 서버 저장을 제공함
 - **사용자와의 소통:** 한국어. 설계와 기획은 대화하면서 결정하는 방식
 
 ## 2. 확정된 결정과 가정
@@ -50,7 +50,7 @@ src/
     WordPicture.tsx      # 그림 표시: 사진 > 선택된 OpenClipart 그림 또는 이모지 카탈로그 > 첫 글자 타일
     GameFrame.tsx        # 상단바, 별 진행도, 완료 화면, 색종이, 버튼
   pages/                 # Home, EditSet, SetHub
-  games/                 # 놀이 6종 + registry.ts + useRounds.ts
+  games/                 # 놀이 7종 + registry.ts + useRounds.ts
 scripts/e2e-smoke.cjs    # Playwright 전체 놀이 통과 테스트
 ```
 
@@ -82,7 +82,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 2. `src/games/registry.ts`의 `GAMES` 배열에 항목을 추가합니다. 놀이 선택 화면에는 자동으로 나타납니다.
 3. 한 판을 10문제로 끊는 놀이는 `useRounds(words)`를 쓰면 됩니다.
 
-### 3.5 놀이 6종
+### 3.5 놀이 7종
 
 | id | 이름 | 핵심 동작 |
 |---|---|---|
@@ -92,6 +92,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 | `spell` | 철자 퍼즐 | 섞인 글자를 순서대로 누름. 2번 틀리면 힌트 |
 | `balloon` | 해적선 대포 | 발음을 들으면 단어 잠수함이 떠오름. 정답 잠수함을 누르면 물보라와 함께 가라앉음. 2번 틀리면 그림 힌트 |
 | `slice` | 낱말 베기 | 발음이 끝나면 그림과 단어 카드가 떨어짐. 맞는 카드를 누르면 두 조각으로 갈라짐 |
+| `monsters` | 몬스터 새총 | 1인칭 화면에서 들은 단어를 달고 달려오는 몬스터 선택 |
 
 공통 규칙: 틀려도 감점이 없고, 맞을 때까지 다시 고를 수 있습니다. 정답이면 효과음과 별로 알려 줍니다.
 
@@ -107,7 +108,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 - GitHub 계정 연결, 비공개 저장소 `hclee-gemini/kids-word-play` 생성
 - Vite + React + TS 프로젝트 구성, 빌드 통과(`npm run build`)
 - 단어 입력(`apple 사과`, `ice cream - 아이스크림` 등), 단어장 편집, 사진 업로드와 이모지 직접 지정
-- 놀이 6종 구현
+- 놀이 7종 구현
 - 효과음, 별 효과, 완료 화면(색종이)
 - 브라우저 테스트: iPad 크기(1180x820)에서 6개 놀이를 끝까지 통과, 폰(390x844)에서 가로 넘침 없음, 콘솔 오류 없음
   - 테스트 중 고친 문제: 그림 없는 긴 단어가 중간에서 잘림, 첫 글자 놀이에서 정답 글자가 타일에 노출됨
@@ -182,7 +183,7 @@ node scripts/e2e-smoke.cjs /tmp/shots/tablet
 node scripts/e2e-smoke.cjs /tmp/shots/phone phone
 ```
 
-- Android Chrome을 에뮬레이션하며 태블릿(1180×820), 휴대폰(360×800) 모드에서 각각 새 단어장 생성과 놀이 6종을 터치로 검증합니다.
+- Android Chrome을 에뮬레이션하며 태블릿(1180×820), 휴대폰(360×800) 모드에서 각각 새 단어장 생성과 놀이 7종을 터치로 검증합니다.
 - 화면 가로 넘침, 놀이 미완료, 콘솔 오류가 있으면 테스트가 실패합니다. 실제 발음과 효과음은 Android 기기에서 확인합니다.
 - 설치된 Chromium을 쓰려면 `CHROMIUM_PATH`에 실행 파일 경로를 지정할 수 있습니다.
 

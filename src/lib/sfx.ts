@@ -70,6 +70,10 @@ export const sfx = {
     tone(390, 0.09, 0.12, 'sine', 0.07);
     tone(540, 0.16, 0.1, 'sine', 0.05);
   },
+  slingshot() {
+    tone(330, 0, 0.1, 'triangle', 0.13);
+    tone(550, 0.055, 0.13, 'sine', 0.08);
+  },
   slice() {
     tone(780, 0, 0.08, 'triangle', 0.12);
     tone(960, 0.06, 0.16, 'triangle', 0.14);
