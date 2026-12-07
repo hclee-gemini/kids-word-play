@@ -15,6 +15,19 @@ const OUT = process.argv[2];
       body: missing ? '' : '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="12"/></svg>',
     });
   });
+  const thumbnails = {
+    '101': 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAAHUlEQVR4nGOwoRJgGDVo1KBRg0YNGjVo1KCBNwgANA6VEAYlcRsAAAAASUVORK5CYII=',
+    '102': 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAAH0lEQVR4nGP4YKRBFcQwatCoQaMGjRo0atCoQQNvEAAb2eafXI6KtAAAAABJRU5ErkJggg==',
+    '103': 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAAH0lEQVR4nGMQ2eJGFcQwatCoQaMGjRo0atCoQQNvEADaGl+fXfGa0gAAAABJRU5ErkJggg==',
+  };
+  await ctx.route('**/api/clipart?*', (route) => {
+    const word = new URL(route.request().url()).searchParams.get('word');
+    return route.fulfill({ json: { ids: word === 'xylophone' ? Object.keys(thumbnails) : [] } });
+  });
+  await ctx.route('**/api/clipart/*', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-1);
+    return route.fulfill({ contentType: 'image/png', body: Buffer.from(thumbnails[id], 'base64') });
+  });
   await ctx.addInitScript(() => {
     if (!location.hash.endsWith('/memory')) return;
     window.spokenWords = [];
@@ -51,13 +64,26 @@ const OUT = process.argv[2];
     const image = wordRow(word).locator(`img[src$="${asset}"]`);
     await image.evaluate((element) => element.decode());
   }
-  assert.equal(await wordRow('xylophone').locator('.pic-fallback').innerText(), 'X');
+  const xylophone = wordRow('xylophone');
+  await xylophone.locator('img[src="/api/clipart/102"]').waitFor({ state: 'visible' });
+  await xylophone.getByRole('button', { name: '그림 고르기' }).tap();
+  const picker = page.getByRole('dialog');
+  await picker.getByRole('button', { name: '컬러 그림 2', exact: true }).waitFor();
+  assert.equal(await picker.locator('.clipart-results img').count(), 2);
+  assert.equal(await picker.locator('img[src="/api/clipart/101"]').count(), 0);
+  await picker.getByRole('button', { name: 'OpenClipart 그림 빼기' }).tap();
+  assert.equal(await xylophone.locator('.pic-fallback').innerText(), 'X');
+  await xylophone.getByRole('button', { name: '그림 고르기' }).tap();
+  await picker.getByRole('button', { name: '컬러 그림 2', exact: true }).tap();
+  await xylophone.locator('img[src="/api/clipart/103"]').waitFor({ state: 'visible' });
   assert.equal(await wordRow('zebra').locator('.pic-fallback').innerText(), 'Z');
   console.log('words in editor:', await page.$$eval('.word-text', (els) => els.map((e) => e.value)));
   console.log('note:', await page.textContent('.field .note').catch(() => null));
   await page.tap('text=저장'); await page.waitForTimeout(400); await shot('03-hub');
   const hash = await page.evaluate(() => location.hash); console.log('hub:', hash);
   const setId = hash.split('/')[2];
+  await page.reload();
+  await page.locator('img[src="/api/clipart/103"]').waitFor({ state: 'visible' });
 
   async function play(game, solver, name) {
     await page.goto(`${B}#/play/${setId}/${game}`); await page.waitForTimeout(700);

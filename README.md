@@ -25,8 +25,8 @@ ice cream: 아이스크림
 ```
 
 - 한 줄에 하나씩 쓰거나 쉼표로 구분합니다. 한글 뜻은 선택입니다.
-- 단어와 일치하는 그림을 Twemoji와 OpenMoji에서 찾아 붙입니다. 둘 다 없으면 첫 글자 타일이 표시됩니다.
-- 그림이 없는 단어는 📷 버튼으로 사진을 올리거나 이모지를 직접 적을 수 있습니다.
+- 단어와 일치하는 그림을 Twemoji와 OpenMoji에서 찾아 붙입니다. 둘 다 없으면 OpenClipart 검색 결과에서 첫 컬러 그림을 넣고, 컬러 후보가 없으면 첫 글자 타일을 표시합니다.
+- **그림 고르기**에서 다른 OpenClipart 컬러 그림을 선택하거나 그림을 뺄 수 있습니다. 📷 버튼은 사진 업로드에 사용합니다.
 
 ## 이모지 이미지 출처
 
@@ -41,7 +41,7 @@ python3 scripts/index-emoji-artwork.py openmoji.json twemoji-tree.json openmoji-
 
 ## 현재 구조 (1단계 MVP)
 
-- Vite, React, TypeScript로 만든 정적 사이트입니다. 서버는 없습니다.
+- Vite, React, TypeScript로 만든 사이트입니다. Cloudflare Worker는 OpenClipart 검색 및 미리보기 이미지를 제공합니다.
 - 단어장은 브라우저 localStorage에 저장되며 기기 간 공유는 아직 안 됩니다.
 - 발음은 브라우저 내장 음성 합성(Web Speech API)을 쓰고, 효과음은 Web Audio로 합성합니다.
 
@@ -61,7 +61,7 @@ npm run dev      # http://localhost:5173
 npm run build    # 결과물은 dist/
 ```
 
-## 배포 (Cloudflare Pages)
+## 배포 (Cloudflare Workers)
 
 | 설정 | 값 |
 |---|---|
@@ -70,7 +70,7 @@ npm run build    # 결과물은 dist/
 | Build output directory | `dist` |
 | Node 버전 | `.nvmrc`에 지정 (22) |
 
-`main` 브랜치에 push하면 운영 URL로 배포되고, 다른 브랜치는 미리보기 URL이 생깁니다.
+`main` 브랜치에 push하면 Cloudflare Workers에서 빌드 및 배포합니다. 로컬에서 이미지 검색까지 확인하려면 `npm run build` 후 `npx wrangler dev`를 실행합니다.
 
 ## 다음 단계 (예정)
 

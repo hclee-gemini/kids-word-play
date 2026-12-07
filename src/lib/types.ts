@@ -8,6 +8,8 @@ export interface Word {
   emoji?: string;
   /** Uploaded photo as a small JPEG data URL; takes priority over emoji */
   image?: string;
+  /** OpenClipart ID. Null records that automatic clipart was removed. */
+  clipartId?: string | null;
 }
 
 export interface WordSet {

@@ -1,0 +1,10 @@
+{
+  "name": "kids-word-play",
+  "compatibility_date": "2025-06-01",
+  "main": "worker/index.mjs",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/clipart", "/api/clipart/*"]
+  }
+}

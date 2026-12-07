@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { clipartUrl } from '../lib/clipart';
 import { getEmojiArtwork } from '../lib/emojiArtwork';
 import type { Word } from '../lib/types';
 
@@ -38,7 +39,9 @@ export function WordPicture({ word, size = '8rem', fallback = 'letter' }: { word
     );
   }
 
-  const { urls, customEmoji } = getEmojiArtwork(word);
+  const artwork = getEmojiArtwork(word);
+  const { customEmoji } = artwork;
+  const urls = word.clipartId ? [clipartUrl(word.clipartId), ...artwork.urls] : artwork.urls;
   const tile = customEmoji ? (
     <span className="pic-emoji" style={{ fontSize: `calc(${size} * 0.62)` }}>{customEmoji}</span>
   ) : (

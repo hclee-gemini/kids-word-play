@@ -9,7 +9,7 @@
 - **목표:** 영어 단어를 입력하면 그림, 발음, 여러 놀이를 자동으로 만들어 주는 유아용 영단어 웹서비스
 - **저장소:** https://github.com/hclee-gemini/kids-word-play (기본 브랜치 `main`)
 - **인프라:** GitHub + Cloudflare Pages (무료). `main`에 push하면 자동 배포되도록 사용자가 연결함
-- **현재 단계:** 1단계 MVP 완료. 서버 없는 정적 사이트이고, 놀이 6종이 동작함
+- **현재 단계:** 놀이 6종과 단어장 편집이 동작함. Cloudflare Worker로 OpenClipart 검색을 제공함
 - **사용자와의 소통:** 한국어. 설계와 기획은 대화하면서 결정하는 방식
 
 ## 2. 확정된 결정과 가정
@@ -23,7 +23,7 @@
 | 기기 | Android 태블릿 우선, Android 휴대폰 Chrome 지원 | 사용자가 정함 |
 | 입력하는 사람 | 부모 또는 선생님 | **가정.** 사용자가 답하지 않음 |
 | 단어 입력 | 영어 단어 + 선택적 한글 뜻 | **가정** |
-| 그림 | Twemoji와 OpenMoji 자동 검색, 사진 업로드 | 사용자가 정함 |
+| 그림 | Twemoji, OpenMoji, OpenClipart 컬러 그림 자동 검색, 사진 업로드 | 사용자가 정함 |
 | 발음 | 브라우저 내장 음성(Web Speech API) | **가정.** 무료, 서버 불필요 |
 | 기술 스택 | Vite + React 18 + TypeScript | 제가 제안. 사용자가 반대하지 않음 |
 
@@ -47,7 +47,7 @@ src/
     sfx.ts               # Web Audio로 합성한 효과음 (파일 없음)
     utils.ts             # uid, shuffle, pickOthers, resizeImage
   components/
-    WordPicture.tsx      # 그림 표시: 사진 > Twemoji / OpenMoji > 첫 글자 타일
+    WordPicture.tsx      # 그림 표시: 사진 > 선택된 OpenClipart 그림 또는 이모지 카탈로그 > 첫 글자 타일
     GameFrame.tsx        # 상단바, 별 진행도, 완료 화면, 색종이, 버튼
   pages/                 # Home, EditSet, SetHub
   games/                 # 놀이 6종 + registry.ts + useRounds.ts
@@ -57,7 +57,7 @@ scripts/e2e-smoke.cjs    # Playwright 전체 놀이 통과 테스트
 ### 3.2 데이터 모델
 
 ```ts
-Word    { id, text, meaning?, emoji?, image? }   // image는 320px JPEG data URL
+Word    { id, text, meaning?, emoji?, image?, clipartId? }   // image는 320px JPEG data URL
 WordSet { id, title, words: Word[], createdAt, updatedAt }
 ```
 
@@ -160,7 +160,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 - 단어장이 브라우저 안에만 있어 기기 간 공유가 안 되고, 브라우저 데이터를 지우면 사라짐
 - localStorage 용량(약 5MB) 때문에 사진을 많이 올리면 저장이 실패함. 이때 오류 메시지는 표시함
 - 영어로 시작하지 않는 항목(한글만 입력 등)은 건너뜀. 편집 화면에 안내 문구가 나옴
-- Twemoji와 OpenMoji에서 그림을 찾지 못하면 첫 글자 타일로 표시됨 (예: xylophone)
+- 이모지와 OpenClipart 컬러 그림을 찾지 못하면 첫 글자 타일로 표시됨
 - 발음은 기기 음성에 의존해 품질이 제각각임
 - 자동 테스트가 소리를 검증하지 못함
 
