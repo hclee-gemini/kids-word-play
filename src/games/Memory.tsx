@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { GameFrame } from '../components/GameFrame';
+import { GameFrame, SpeakButton } from '../components/GameFrame';
 import { WordPicture } from '../components/WordPicture';
 import { speak } from '../lib/speech';
 import { sfx } from '../lib/sfx';
@@ -16,7 +16,10 @@ export default function Memory({ set, onRestart }: GameProps) {
   const matchedIds = new Set(words.slice(0, matchedCount).map((word) => word.id));
 
   useEffect(() => {
-    if (target) return;
+    if (target) {
+      speak(target.text);
+      return;
+    }
     const timer = setTimeout(() => setFinished(true), 900);
     return () => clearTimeout(timer);
   }, [target]);
@@ -33,15 +36,17 @@ export default function Memory({ set, onRestart }: GameProps) {
     setWrongId(undefined);
     setMatchedCount(matchedCount + 1);
     sfx.correct();
-    speak(target.text);
   };
 
   return (
     <GameFrame title="짝 맞추기" setId={set.id} progress={matchedCount} total={words.length} finished={finished} onRestart={onRestart}>
       <div className="matching">
-        <p className="hint" role="status">
-          {wrongId ? '한 번 더 골라 봐요' : '강조된 단어의 그림을 골라요'}
-        </p>
+        <div className="match-prompt">
+          {target && <SpeakButton onClick={() => speak(target.text)} />}
+          <p className="hint" role="status">
+            {wrongId ? '한 번 더 골라 봐요' : '강조된 단어의 그림을 골라요'}
+          </p>
+        </div>
         <div className="match-board">
           {words.map((word, index) => {
             const picture = pictures[index];

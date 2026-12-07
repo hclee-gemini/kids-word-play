@@ -597,6 +597,18 @@ h2 {
   gap: 12px;
   text-align: center;
 }
+.match-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.match-prompt .speak {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
 .match-board {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

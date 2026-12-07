@@ -7,6 +7,11 @@ const OUT = process.argv[2];
   const viewport = phone ? { width: 360, height: 800 } : { width: 1180, height: 820 };
   const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport, reducedMotion: 'reduce' });
   await ctx.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ body: '', contentType: 'text/css' }));
+  await ctx.addInitScript(() => {
+    if (!location.hash.endsWith('/memory')) return;
+    window.spokenWords = [];
+    speechSynthesis.speak = (utterance) => window.spokenWords.push(utterance.text);
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -55,7 +60,8 @@ const OUT = process.argv[2];
     if (await page.$('.choice.right')) await page.waitForTimeout(1300);
   }, '11-listen');
 
-  await page.goto(`${B}#/play/${setId}/memory`);
+  // Use a fresh document so the matching route's speech spy is installed at startup.
+  await page.goto(`${B}?matching-test#/play/${setId}/memory`);
   const currentWord = page.locator('.match-word[aria-current="true"]');
   const pictures = page.locator('.match-picture');
   await currentWord.waitFor({ state: 'visible' });
@@ -68,17 +74,24 @@ const OUT = process.argv[2];
   await shot('12-memory-a');
 
   const firstWord = await currentWord.innerText();
+  await page.waitForFunction((word) => window.spokenWords.includes(word), firstWord);
+  await page.getByRole('button', { name: '다시 듣기' }).tap();
+  assert.equal(await page.evaluate(() => window.spokenWords.at(-1)), firstWord);
+  const speechCount = await page.evaluate(() => window.spokenWords.length);
   const wrongPicture = await pictures.evaluateAll((buttons, word) =>
     buttons.findIndex((button) => button.getAttribute('aria-label') !== word), firstWord);
   await pictures.nth(wrongPicture).tap();
   await page.locator('.match-picture.wrong').waitFor({ state: 'visible' });
   assert.equal(await currentWord.innerText(), firstWord);
+  assert.equal(await page.evaluate(() => window.spokenWords.length), speechCount);
   assert.equal(await page.locator('.match-picture.matched').count(), 0);
   await shot('12-memory-miss');
 
   for (let i = 0; i < pairCount; i++) {
     assert.equal(await currentWord.count(), 1);
-    const picture = page.getByRole('button', { name: await currentWord.innerText(), exact: true });
+    const word = await currentWord.innerText();
+    await page.waitForFunction((current) => window.spokenWords.at(-1) === current, word);
+    const picture = page.getByRole('button', { name: word, exact: true });
     await picture.tap();
     assert.ok(await picture.isDisabled(), 'matched picture can no longer be selected');
     if (i === 0) await shot('12-memory-b');
