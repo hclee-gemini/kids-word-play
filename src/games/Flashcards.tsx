@@ -5,7 +5,7 @@ import { speak, spell } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import type { GameProps } from './registry';
 
-export default function Flashcards({ set, onRestart }: GameProps) {
+export default function Flashcards({ set, onRestart, hidePictures }: GameProps) {
   const words = useMemo(() => set.words, [set.words]);
   const [i, setI] = useState(0);
   const [seen, setSeen] = useState(1);
@@ -39,9 +39,11 @@ export default function Flashcards({ set, onRestart }: GameProps) {
             ◀
           </button>
           <div className="flash-card" key={word.id}>
-            <button className="flash-pic" onClick={() => speak(word.text)} aria-label="발음 듣기">
-              <WordPicture word={word} size="min(38vh, 44vw)" />
-            </button>
+            {!hidePictures && (
+              <button className="flash-pic" onClick={() => speak(word.text)} aria-label="발음 듣기">
+                <WordPicture word={word} size="min(38vh, 44cqw)" />
+              </button>
+            )}
             <button className="flash-word" onClick={() => spell(word.text)} title="눌러서 철자 듣기">
               {word.text}
             </button>

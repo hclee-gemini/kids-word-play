@@ -7,7 +7,7 @@ import { LETTERS, pickOthers, shuffle } from '../lib/utils';
 import type { GameProps } from './registry';
 import { useRounds } from './useRounds';
 
-export default function FirstLetter({ set, onRestart }: GameProps) {
+export default function FirstLetter({ set, onRestart, hidePictures }: GameProps) {
   const r = useRounds(set.words);
   const word = r.current;
   const first = word?.text[0] ?? 'a';
@@ -45,7 +45,7 @@ export default function FirstLetter({ set, onRestart }: GameProps) {
       {word && (
         <div className="letter-game">
           <div className="letter-top">
-            <WordPicture word={word} size="min(30vh, 30vw)" fallback="mystery" />
+            {!hidePictures && <WordPicture word={word} size="min(30vh, 30cqw)" fallback="mystery" />}
             <div className="blank-word">
               <span className={solved ? 'blank filled' : 'blank'}>{solved ? first : '?'}</span>
               <span>{word.text.slice(1)}</span>

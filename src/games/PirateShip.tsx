@@ -13,7 +13,7 @@ interface Shot {
   path: CSSProperties;
 }
 
-export default function PirateShip({ set, onRestart }: GameProps) {
+export default function PirateShip({ set, onRestart, hidePictures }: GameProps) {
   const rounds = useRounds(set.words);
   const word = rounds.current;
   const options = useMemo(() => (word ? shuffle([word, ...pickOthers(set.words, word, 3)]) : []), [word, set.words]);
@@ -85,7 +85,7 @@ export default function PirateShip({ set, onRestart }: GameProps) {
           <div className="pirate-prompt">
             <SpeakButton onClick={() => speak(word.text)} label="단어 듣기" />
             <p className="hint">소리를 듣고 같은 단어를 눌러요</p>
-            {misses >= 2 && (
+            {!hidePictures && misses >= 2 && (
               <div className="pirate-hint" aria-label="그림 힌트">
                 <WordPicture word={word} size="3.25rem" fallback="letter" />
               </div>

@@ -29,7 +29,7 @@ const OUT = process.argv[2];
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(thumbnails[id], 'base64') });
   });
   await ctx.addInitScript(() => {
-    if (!/\/(memory|balloon|slice)$/.test(location.hash)) return;
+    if (!/\/(balloon|slice)$/.test(location.hash)) return;
     window.spokenWords = [];
     speechSynthesis.speak = (utterance) => {
       window.spokenWords.push(utterance.text);
@@ -88,9 +88,31 @@ const OUT = process.argv[2];
   await page.reload();
   await page.locator('img[src="/api/clipart/103"]').waitFor({ state: 'visible' });
 
+  assert.equal(await page.locator('.game-card').count(), 6);
+  assert.equal(await page.getByText('짝 맞추기', { exact: true }).count(), 0);
+  assert.equal(await page.locator('.game-card').filter({ hasText: '낱말 베기' }).locator('.game-icon').innerText(), '⚔️');
+
+  await page.getByRole('radio', { name: '휴대폰용' }).check();
+  const screen = page.locator('.app-screen');
+  assert.equal(await screen.getAttribute('data-device'), 'phone');
+  assert.equal(Math.round((await screen.boundingBox()).width), Math.min(480, viewport.width));
+  await page.getByRole('radio', { name: '태블릿용' }).check();
+  assert.equal(await screen.getAttribute('data-device'), 'tablet');
+  assert.equal(Math.round((await screen.boundingBox()).width), viewport.width);
+
+  const hidePictures = phone;
+  await page.getByRole('radio', { name: phone ? '휴대폰용' : '태블릿용' }).check();
+  await page.getByRole('radio', { name: hidePictures ? '그림 가리기' : '그림 보기' }).check();
+  await page.reload();
+  assert.ok(await page.getByRole('radio', { name: phone ? '휴대폰용' : '태블릿용' }).isChecked());
+  assert.ok(await page.getByRole('radio', { name: hidePictures ? '그림 가리기' : '그림 보기' }).isChecked());
+  assert.equal(await page.locator('.word-strip .pic').count() > 0, !hidePictures);
+  await shot('04-play-settings');
+
   async function play(game, solver, name) {
     await page.goto(`${B}#/play/${setId}/${game}`); await page.waitForTimeout(700);
     await shot(`${name}-a`);
+    if (hidePictures) assert.equal(await page.locator('.game .pic').count(), 0);
     for (let i = 0; i < 60; i++) {
       if (await page.$('.finished')) break;
       await solver();
@@ -109,49 +131,6 @@ const OUT = process.argv[2];
     await page.waitForTimeout(350);
     if (await page.$('.choice.right')) await page.waitForTimeout(1300);
   }, '11-listen');
-
-  // Use a fresh document so the matching route's speech spy is installed at startup.
-  await page.goto(`${B}?matching-test#/play/${setId}/memory`);
-  const currentWord = page.locator('.match-word[aria-current="true"]');
-  const pictures = page.locator('.match-picture');
-  await currentWord.waitFor({ state: 'visible' });
-  const pairCount = await pictures.count();
-  assert.equal(pairCount, 6);
-  assert.equal(await page.locator('.match-word').count(), pairCount);
-  const pictureBox = await pictures.first().boundingBox();
-  const wordBox = await currentWord.boundingBox();
-  assert.ok(pictureBox.x + pictureBox.width <= wordBox.x, 'pictures belong to the left of the words');
-  await shot('12-memory-a');
-
-  const firstWord = await currentWord.innerText();
-  await page.waitForFunction((word) => window.spokenWords.includes(word), firstWord);
-  await page.getByRole('button', { name: '다시 듣기' }).tap();
-  assert.equal(await page.evaluate(() => window.spokenWords.at(-1)), firstWord);
-  const speechCount = await page.evaluate(() => window.spokenWords.length);
-  const wrongPicture = await pictures.evaluateAll((buttons, word) =>
-    buttons.findIndex((button) => button.getAttribute('aria-label') !== word), firstWord);
-  await pictures.nth(wrongPicture).tap();
-  await page.locator('.match-picture.wrong').waitFor({ state: 'visible' });
-  assert.equal(await currentWord.innerText(), firstWord);
-  assert.equal(await page.evaluate(() => window.spokenWords.length), speechCount);
-  assert.equal(await page.locator('.match-picture.matched').count(), 0);
-  await shot('12-memory-miss');
-
-  for (let i = 0; i < pairCount; i++) {
-    assert.equal(await currentWord.count(), 1);
-    const word = await currentWord.innerText();
-    await page.waitForFunction((current) => window.spokenWords.at(-1) === current, word);
-    const picture = page.getByRole('button', { name: word, exact: true });
-    await picture.tap();
-    assert.ok(await picture.isDisabled(), 'matched picture can no longer be selected');
-    if (i === 0) await shot('12-memory-b');
-  }
-  await page.locator('.finished').waitFor({ state: 'visible' });
-  console.log('memory finished');
-  await shot('12-memory-z');
-  await page.getByRole('button', { name: /다시 하기/ }).tap();
-  await currentWord.waitFor({ state: 'visible' });
-  assert.equal(await page.locator('.match-picture:enabled').count(), pairCount);
 
   await play('first', async () => {
     const btns = await page.$$('.letter-btn:not([disabled])');
@@ -189,7 +168,8 @@ const OUT = process.argv[2];
     await sea.locator('.pirate-shot').waitFor({ state: 'attached' });
     await page.getByText('다시 골라 봐요').waitFor();
   }
-  await page.locator('.pirate-hint').waitFor();
+  if (hidePictures) assert.equal(await page.locator('.pirate-hint').count(), 0);
+  else await page.locator('.pirate-hint').waitFor();
   await shot('15-pirate-hint');
 
   const roundCount = await page.locator('.progress .dot').count();
@@ -220,6 +200,7 @@ const OUT = process.argv[2];
   const sliceBoard = page.locator('.slice-board');
   await sliceBoard.locator('.slice-target').first().waitFor();
   await shot('16-slice-a');
+  assert.equal(await sliceBoard.locator('.slice-target .pic').count(), hidePictures ? 0 : await sliceBoard.locator('.slice-target').count());
   let sliceSpeechCount = 1;
   for (let round = 0; round < roundCount; round++) {
     if (round > 0) {
@@ -237,6 +218,7 @@ const OUT = process.argv[2];
     await sliceBoard.getByRole('button', { name: spoken, exact: true }).tap();
     await sliceBoard.locator('.slice-piece').first().waitFor();
     assert.equal(await sliceBoard.locator('.slice-piece').count(), 2);
+    if (hidePictures) assert.equal(await sliceBoard.locator('.slice-piece .pic').count(), 0);
     assert.equal(await sliceBoard.locator('.slice-target:enabled').count(), 0);
     if (round === 0) await shot('16-slice-hit');
     sliceSpeechCount = await page.evaluate(() => window.spokenWords.length);

@@ -9,7 +9,7 @@
 
 - `npm run dev`: 개발 서버
 - `npm run build`: 타입 검사와 빌드 (커밋 전에 통과시킬 것)
-- `node scripts/e2e-smoke.cjs <출력폴더> [phone]`: 7개 놀이 전체 통과 테스트 (먼저 `vite preview --port 4173`)
+- `node scripts/e2e-smoke.cjs <출력폴더> [phone]`: 6개 놀이 전체 통과 테스트 (먼저 `vite preview --port 4173`)
 
 ## 규칙
 

@@ -1,10 +1,17 @@
 import { WordPicture } from '../components/WordPicture';
 import { GAMES } from '../games/registry';
+import type { PlaySettings } from '../lib/playSettings';
 import { go } from '../lib/router';
 import { speak } from '../lib/speech';
 import { useWordSets } from '../lib/storage';
 
-export default function SetHub({ id }: { id: string }) {
+interface Props {
+  id: string;
+  settings: PlaySettings;
+  updateSettings: (next: PlaySettings) => void;
+}
+
+export default function SetHub({ id, settings, updateSettings }: Props) {
   const set = useWordSets().get(id);
   if (!set) {
     return (
@@ -31,10 +38,35 @@ export default function SetHub({ id }: { id: string }) {
       <div className="word-strip">
         {set.words.map((w) => (
           <button key={w.id} className="strip-item" onClick={() => speak(w.text)}>
-            <WordPicture word={w} size="3.4rem" fallback="letter" />
+            {!settings.hidePictures && <WordPicture word={w} size="3.4rem" fallback="letter" />}
             <span>{w.text}</span>
           </button>
         ))}
+      </div>
+
+      <div className="play-options">
+        <fieldset>
+          <legend>화면</legend>
+          <label>
+            <input type="radio" name="device" checked={settings.device === 'tablet'} onChange={() => updateSettings({ ...settings, device: 'tablet' })} />
+            태블릿용
+          </label>
+          <label>
+            <input type="radio" name="device" checked={settings.device === 'phone'} onChange={() => updateSettings({ ...settings, device: 'phone' })} />
+            휴대폰용
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>난이도</legend>
+          <label>
+            <input type="radio" name="difficulty" checked={!settings.hidePictures} onChange={() => updateSettings({ ...settings, hidePictures: false })} />
+            그림 보기
+          </label>
+          <label>
+            <input type="radio" name="difficulty" checked={settings.hidePictures} onChange={() => updateSettings({ ...settings, hidePictures: true })} />
+            그림 가리기
+          </label>
+        </fieldset>
       </div>
 
       <h2 className="section-title">어떤 놀이를 할까요?</h2>

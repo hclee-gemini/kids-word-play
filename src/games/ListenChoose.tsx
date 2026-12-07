@@ -7,7 +7,7 @@ import { pickOthers, shuffle } from '../lib/utils';
 import type { GameProps } from './registry';
 import { useRounds } from './useRounds';
 
-export default function ListenChoose({ set, onRestart }: GameProps) {
+export default function ListenChoose({ set, onRestart, hidePictures }: GameProps) {
   const r = useRounds(set.words);
   const word = r.current;
   const options = useMemo(() => (word ? shuffle([word, ...pickOthers(set.words, word, 3)]) : []), [word, set.words]);
@@ -45,17 +45,18 @@ export default function ListenChoose({ set, onRestart }: GameProps) {
         <div className="listen">
           <div className="prompt">
             <SpeakButton big onClick={() => speak(word.text)} />
-            <p className="hint">🔊를 눌러 듣고 그림을 골라요</p>
+            <p className="hint">🔊를 눌러 듣고 {hidePictures ? '단어를' : '그림을'} 골라요</p>
           </div>
-          <div className={`choices choices-${options.length}`}>
+          <div className={`choices choices-${options.length}${hidePictures ? ' choices-text' : ''}`}>
             {options.map((o) => {
               const state = solved && o.id === word.id ? 'right' : wrong.includes(o.id) ? 'wrong' : '';
               return (
                 <button key={o.id} className={`choice ${state}`} onClick={() => choose(o.id)} disabled={wrong.includes(o.id)}>
-                  <WordPicture word={o} size="min(26vh, 20vw)" />
+                  {hidePictures && <span className="choice-label">{o.text}</span>}
+                  {!hidePictures && <WordPicture word={o} size="min(26vh, 20cqw)" />}
                   {solved && o.id === word.id && (
                     <>
-                      <span className="choice-label">{o.text}</span>
+                      {!hidePictures && <span className="choice-label">{o.text}</span>}
                       <Burst />
                     </>
                   )}

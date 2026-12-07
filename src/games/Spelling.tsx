@@ -14,7 +14,7 @@ interface Tile {
 
 const isLetter = (c: string) => /[a-z]/.test(c);
 
-export default function Spelling({ set, onRestart }: GameProps) {
+export default function Spelling({ set, onRestart, hidePictures }: GameProps) {
   const r = useRounds(set.words);
   const word = r.current;
   const chars = useMemo(() => (word ? word.text.split('') : []), [word]);
@@ -79,7 +79,7 @@ export default function Spelling({ set, onRestart }: GameProps) {
       {word && (
         <div className="spell">
           <div className="spell-top">
-            <WordPicture word={word} size="min(26vh, 26vw)" fallback="letter" />
+            {!hidePictures && <WordPicture word={word} size="min(26vh, 26cqw)" fallback="letter" />}
             <SpeakButton onClick={() => speak(word.text)} />
           </div>
           <div className="slots">

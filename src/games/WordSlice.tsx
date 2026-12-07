@@ -10,17 +10,17 @@ import { useRounds } from './useRounds';
 
 const CARD_COLORS = ['#d4f5cc', '#ffe8a9', '#ffc8be', '#cfe5ff'];
 
-export default function WordSlice({ set, onRestart }: GameProps) {
+export default function WordSlice({ set, onRestart, hidePictures }: GameProps) {
   const rounds = useRounds(set.words);
   const word = rounds.current;
   return (
     <GameFrame title="낱말 베기" setId={set.id} progress={rounds.index} total={rounds.total} finished={rounds.finished} onRestart={onRestart}>
-      {word && <SliceRound key={rounds.index} word={word} words={set.words} autoRead={rounds.index > 0} onNext={rounds.next} />}
+      {word && <SliceRound key={rounds.index} word={word} words={set.words} autoRead={rounds.index > 0} hidePictures={hidePictures} onNext={rounds.next} />}
     </GameFrame>
   );
 }
 
-function SliceRound({ word, words, autoRead, onNext }: { word: Word; words: Word[]; autoRead: boolean; onNext: () => void }) {
+function SliceRound({ word, words, autoRead, hidePictures, onNext }: { word: Word; words: Word[]; autoRead: boolean; hidePictures: boolean; onNext: () => void }) {
   const options = useMemo(() => shuffle([word, ...pickOthers(words, word, 3)]), [word, words]);
   const [dealt, setDealt] = useState(false);
   const [selection, setSelection] = useState<string>();
@@ -75,7 +75,7 @@ function SliceRound({ word, words, autoRead, onNext }: { word: Word; words: Word
       <div className="slice-prompt">
         <SpeakButton onClick={dealt ? () => speak(word.text) : read} label={dealt ? '다시 듣기' : '단어 듣고 시작'} />
         <p className="hint">{dealt ? '들은 단어의 카드를 눌러요' : '소리를 먼저 들어요'}</p>
-        {misses >= 2 && (
+        {!hidePictures && misses >= 2 && (
           <div className="slice-hint" aria-label="그림 힌트">
             <WordPicture word={word} size="3rem" />
           </div>
@@ -97,12 +97,12 @@ function SliceRound({ word, words, autoRead, onNext }: { word: Word; words: Word
                 disabled={solved}
                 onClick={() => choose(option.id)}
               >
-                <SliceFace word={option} />
+                <SliceFace word={option} hidePictures={hidePictures} />
               </button>
               {cut && (
                 <div className="slice-effect" aria-hidden="true">
-                  <div className="slice-piece slice-piece-top"><SliceFace word={option} /></div>
-                  <div className="slice-piece slice-piece-bottom"><SliceFace word={option} /></div>
+                  <div className="slice-piece slice-piece-top"><SliceFace word={option} hidePictures={hidePictures} /></div>
+                  <div className="slice-piece slice-piece-bottom"><SliceFace word={option} hidePictures={hidePictures} /></div>
                   <span className="slice-streak" />
                 </div>
               )}
@@ -117,10 +117,10 @@ function SliceRound({ word, words, autoRead, onNext }: { word: Word; words: Word
   );
 }
 
-function SliceFace({ word }: { word: Word }) {
+function SliceFace({ word, hidePictures }: { word: Word; hidePictures: boolean }) {
   return (
     <div className="slice-face">
-      <WordPicture word={word} size="clamp(48px, 15vw, 76px)" />
+      {!hidePictures && <WordPicture word={word} size="clamp(48px, 15cqw, 76px)" />}
       <span className="slice-word">{word.text}</span>
     </div>
   );

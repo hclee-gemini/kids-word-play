@@ -38,6 +38,15 @@ body {
   overscroll-behavior: none;
 }
 
+.app-screen {
+  container: play-screen / inline-size;
+  min-width: 0;
+  margin-inline: auto;
+}
+.app-screen[data-device="phone"] {
+  max-width: 480px;
+}
+
 input,
 textarea {
   -webkit-user-select: text;
@@ -388,6 +397,45 @@ h2 {
   font-size: 1.6rem;
   margin: 8px 0 16px;
 }
+.play-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-block: 12px 24px;
+}
+.play-options fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.play-options legend {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.play-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  cursor: pointer;
+}
+.play-options label:has(input:checked) {
+  border-color: #da7a36;
+  background: #fff1db;
+}
+.play-options input {
+  margin: 0;
+  accent-color: #ad4e13;
+}
+
 .game-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -535,7 +583,7 @@ h2 {
   overflow-wrap: anywhere;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-size: clamp(2.6rem, 8cqw, 5rem);
   line-height: 1.1;
   letter-spacing: 0.04em;
 }
@@ -594,77 +642,20 @@ h2 {
   border-color: var(--good);
   transform: scale(1.08);
 }
+.choices-text {
+  width: min(100%, 700px);
+}
+.choices-text .choice {
+  justify-content: center;
+  min-height: 86px;
+  min-width: min(42%, 145px);
+}
 .choice-label {
   max-width: 100%;
   overflow-wrap: anywhere;
   font-family: var(--font-en);
   font-weight: 700;
   font-size: 1.6rem;
-}
-
-/* ---------- matching ---------- */
-.matching {
-  width: min(100%, 680px);
-  display: grid;
-  gap: 12px;
-  text-align: center;
-}
-.match-prompt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 52px;
-}
-.match-prompt .speak {
-  flex: none;
-  width: 52px;
-  height: 52px;
-}
-.match-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px clamp(12px, 4vw, 40px);
-}
-.match-picture,
-.match-word {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 52px;
-  padding: 4px 28px;
-  border: 3px solid var(--line);
-  border-radius: 18px;
-  background: var(--card);
-}
-.match-word {
-  padding-inline: 10px;
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: clamp(1.15rem, 4vw, 2rem);
-  line-height: 1.12;
-  overflow-wrap: anywhere;
-}
-.match-word.current {
-  background: #ffe6a6;
-  border-color: #e17a25;
-}
-.match-picture.wrong {
-  border-color: var(--bad);
-  animation: shake 0.4s;
-}
-.match-picture.matched,
-.match-word.matched {
-  background: #e6f9ee;
-  border-color: var(--good);
-}
-.match-word.matched {
-  padding-right: 24px;
-}
-.match-check {
-  position: absolute;
-  right: 8px;
-  color: #18794e;
 }
 
 /* ---------- first letter ---------- */
@@ -694,7 +685,7 @@ h2 {
   position: relative;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-size: clamp(3rem, 9cqw, 5.5rem);
   letter-spacing: 0.04em;
 }
 .blank {
@@ -715,15 +706,15 @@ h2 {
   gap: 24px;
 }
 .letter-btn {
-  width: min(18vw, 140px);
-  height: min(18vw, 140px);
+  width: min(18cqw, 140px);
+  height: min(18cqw, 140px);
   border-radius: 32px;
   background: #fff;
   border: 4px solid var(--line);
   box-shadow: var(--shadow);
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: min(10vw, 5rem);
+  font-size: min(10cqw, 5rem);
   color: #4c6ef5;
 }
 .letter-btn:active:not(:disabled) {
@@ -749,14 +740,14 @@ h2 {
 .slot {
   display: grid;
   place-items: center;
-  width: min(11vw, 84px);
-  height: min(13vw, 96px);
+  width: min(11cqw, 84px);
+  height: min(13cqw, 96px);
   border-radius: 18px;
   background: #fff;
   border: 4px dashed #e3cfb0;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: min(8vw, 3.6rem);
+  font-size: min(8cqw, 3.6rem);
 }
 .slot.next {
   border-color: var(--primary);
@@ -780,15 +771,15 @@ h2 {
   max-width: 900px;
 }
 .tile {
-  width: clamp(52px, 13vw, 100px);
-  height: clamp(52px, 13vw, 100px);
+  width: clamp(52px, 13cqw, 100px);
+  height: clamp(52px, 13cqw, 100px);
   border-radius: 24px;
   background: #ffe066;
   border: 4px solid #fcc419;
   box-shadow: var(--shadow);
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: min(8vw, 3.4rem);
+  font-size: min(8cqw, 3.4rem);
   transition: opacity 0.2s, transform 0.1s;
 }
 .tile:active:not(:disabled) {
@@ -830,14 +821,14 @@ h2 {
   animation: pop-in 0.3s;
 }
 .pirate-sea {
-  --ship-width: clamp(132px, 24vw, 200px);
+  --ship-width: clamp(132px, 24cqw, 200px);
   position: relative;
   isolation: isolate;
   display: grid;
   align-items: start;
   min-height: clamp(350px, 54dvh, 480px);
   overflow: hidden;
-  padding: clamp(16px, 5vw, 38px);
+  padding: clamp(16px, 5cqw, 38px);
   border: 3px solid #7bcddd;
   border-radius: 30px;
   background:
@@ -887,7 +878,7 @@ h2 {
 }
 .pirate-word {
   font-family: var(--font-en);
-  font-size: clamp(1.15rem, 4vw, 1.8rem);
+  font-size: clamp(1.15rem, 4cqw, 1.8rem);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -1029,7 +1020,7 @@ h2 {
   min-height: 300px;
   gap: 14px;
   overflow: hidden;
-  padding: clamp(16px, 4vw, 36px);
+  padding: clamp(16px, 4cqw, 36px);
   border: 3px solid #8bc4a0;
   border-radius: 28px;
   background: repeating-linear-gradient(-35deg, #e1f4dc 0 24px, #eaf8e3 24px 48px);
@@ -1077,7 +1068,7 @@ h2 {
   max-width: 100%;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-size: clamp(1rem, 4cqw, 1.5rem);
   overflow-wrap: anywhere;
 }
 .slice-effect,
@@ -1123,7 +1114,7 @@ h2 {
   text-align: center;
   color: #37614c;
 }
-@media (max-width: 700px) {
+@container play-screen (max-width: 700px) {
   .slice-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1249,7 +1240,7 @@ h2 {
 }
 
 /* Compact touch screens */
-@media (max-width: 700px) {
+@container play-screen (max-width: 700px) {
   .game-bar {
     gap: 8px;
     margin-bottom: 16px;
@@ -1375,7 +1366,7 @@ h2 {
   height: 100%;
   object-fit: contain;
 }
-@media (max-width: 700px) {
+@container play-screen (max-width: 700px) {
   .word-row {
     flex-wrap: wrap;
   }
