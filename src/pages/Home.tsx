@@ -42,6 +42,14 @@ export default function Home() {
           ))}
         </div>
       )}
+      <footer className="artwork-credits note">
+        이모지 그림{' '}
+        <a href="https://github.com/jdecked/twemoji">Twemoji</a>{' '}
+        (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+        {' · '}
+        <a href="https://openmoji.org/">OpenMoji</a>{' '}
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)
+      </footer>
     </div>
   );
 }

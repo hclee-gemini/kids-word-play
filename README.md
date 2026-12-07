@@ -25,8 +25,19 @@ ice cream: 아이스크림
 ```
 
 - 한 줄에 하나씩 쓰거나 쉼표로 구분합니다. 한글 뜻은 선택입니다.
-- 흔한 단어 약 300개는 이모지 그림이 자동으로 붙습니다.
+- 단어와 일치하는 그림을 Twemoji와 OpenMoji에서 찾아 붙입니다. 둘 다 없으면 첫 글자 타일이 표시됩니다.
 - 그림이 없는 단어는 📷 버튼으로 사진을 올리거나 이모지를 직접 적을 수 있습니다.
+
+## 이모지 이미지 출처
+
+- [Twemoji](https://github.com/jdecked/twemoji) 그래픽은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)입니다.
+- [OpenMoji](https://openmoji.org/) 그래픽은 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)입니다.
+- 그림 파일은 jsDelivr에서 버전을 고정해 불러옵니다. 단어 검색은 앱에 포함된 목록으로 진행합니다.
+- 목록을 갱신하려면 OpenMoji 릴리스의 `data/openmoji.json`과 두 릴리스의 GitHub 재귀 Git tree JSON을 받아 아래 명령을 실행합니다. `src/lib/emojiArtwork.ts`의 이미지 URL 버전도 함께 맞춥니다.
+
+```bash
+python3 scripts/index-emoji-artwork.py openmoji.json twemoji-tree.json openmoji-tree.json > src/lib/emoji-artwork.json
+```
 
 ## 현재 구조 (1단계 MVP)
 

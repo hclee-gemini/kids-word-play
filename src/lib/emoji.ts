@@ -71,10 +71,12 @@ const EMOJI: Record<string, string> = {
 
 export function findEmoji(word: string): string | undefined {
   const w = word.trim().toLowerCase();
-  if (EMOJI[w]) return EMOJI[w];
-  // Simple plural fallback: "apples" -> "apple", "boxes" -> "box", "berries" -> "berry"
-  if (w.endsWith('ies') && EMOJI[w.slice(0, -3) + 'y']) return EMOJI[w.slice(0, -3) + 'y'];
-  if (w.endsWith('es') && EMOJI[w.slice(0, -2)]) return EMOJI[w.slice(0, -2)];
-  if (w.endsWith('s') && EMOJI[w.slice(0, -1)]) return EMOJI[w.slice(0, -1)];
-  return undefined;
+  return lookup(w)
+    ?? (w.endsWith('ies') ? lookup(w.slice(0, -3) + 'y') : undefined)
+    ?? (w.endsWith('es') ? lookup(w.slice(0, -2)) : undefined)
+    ?? (w.endsWith('s') ? lookup(w.slice(0, -1)) : undefined);
+}
+
+function lookup(word: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(EMOJI, word) ? EMOJI[word] : undefined;
 }

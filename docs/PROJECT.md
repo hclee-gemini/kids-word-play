@@ -23,7 +23,7 @@
 | 기기 | Android 태블릿 우선, Android 휴대폰 Chrome 지원 | 사용자가 정함 |
 | 입력하는 사람 | 부모 또는 선생님 | **가정.** 사용자가 답하지 않음 |
 | 단어 입력 | 영어 단어 + 선택적 한글 뜻 | **가정** |
-| 그림 | 내장 이모지 사전 + 사진 업로드 | **가정.** AI 그림은 2단계 |
+| 그림 | Twemoji와 OpenMoji 자동 검색, 사진 업로드 | 사용자가 정함 |
 | 발음 | 브라우저 내장 음성(Web Speech API) | **가정.** 무료, 서버 불필요 |
 | 기술 스택 | Vite + React 18 + TypeScript | 제가 제안. 사용자가 반대하지 않음 |
 
@@ -47,7 +47,7 @@ src/
     sfx.ts               # Web Audio로 합성한 효과음 (파일 없음)
     utils.ts             # uid, shuffle, pickOthers, resizeImage
   components/
-    WordPicture.tsx      # 그림 표시: 사진 > 이모지 > 색 타일
+    WordPicture.tsx      # 그림 표시: 사진 > Twemoji / OpenMoji > 첫 글자 타일
     GameFrame.tsx        # 상단바, 별 진행도, 완료 화면, 색종이, 버튼
   pages/                 # Home, EditSet, SetHub
   games/                 # 놀이 6종 + registry.ts + useRounds.ts
@@ -100,7 +100,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 - 터치 대상은 넉넉하게(최소 52px, 놀이 버튼은 100px 이상)
 - 라운드가 바뀔 때의 상태 초기화는 `useEffect`가 아니라 렌더 중 `roundId` 비교로 처리함 (깜빡임 방지)
 - 애니메이션은 `prefers-reduced-motion`을 존중함
-- 외부 이미지, 음성 파일 없음. 외부 요청은 Google Fonts(Jua, Fredoka)뿐
+- 이모지 SVG는 jsDelivr에서, Jua와 Fredoka는 Google Fonts에서 불러옴
 
 ## 4. 한 일 (완료)
 
@@ -160,7 +160,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 - 단어장이 브라우저 안에만 있어 기기 간 공유가 안 되고, 브라우저 데이터를 지우면 사라짐
 - localStorage 용량(약 5MB) 때문에 사진을 많이 올리면 저장이 실패함. 이때 오류 메시지는 표시함
 - 영어로 시작하지 않는 항목(한글만 입력 등)은 건너뜀. 편집 화면에 안내 문구가 나옴
-- 이모지 사전에 없는 단어는 첫 글자 타일로 표시됨 (예: xylophone)
+- Twemoji와 OpenMoji에서 그림을 찾지 못하면 첫 글자 타일로 표시됨 (예: xylophone)
 - 발음은 기기 음성에 의존해 품질이 제각각임
 - 자동 테스트가 소리를 검증하지 못함
 

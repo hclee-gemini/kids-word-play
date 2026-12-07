@@ -7,6 +7,14 @@ const OUT = process.argv[2];
   const viewport = phone ? { width: 360, height: 800 } : { width: 1180, height: 820 };
   const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport, reducedMotion: 'reduce' });
   await ctx.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ body: '', contentType: 'text/css' }));
+  await ctx.route('https://cdn.jsdelivr.net/gh/**', (route) => {
+    const url = route.request().url();
+    const missing = url.endsWith('/assets/svg/2600.svg') || url.endsWith('/1f993.svg') || url.endsWith('/1F993.svg');
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: missing ? '' : '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="12"/></svg>',
+    });
+  });
   await ctx.addInitScript(() => {
     if (!location.hash.endsWith('/memory')) return;
     window.spokenWords = [];
@@ -29,9 +37,22 @@ const OUT = process.argv[2];
   await page.goto(B); await page.waitForTimeout(800); await shot('01-home');
   await page.tap('text=＋ 새 단어장');
   await page.fill('.field input', '테스트 단어장');
-  await page.fill('textarea', 'apple 사과\nice cream - 아이스크림, t-shirt: 티셔츠, sun, zebra, robot, xylophone 실로폰, 사과');
+  await page.fill('textarea', 'apple 사과\nice cream - 아이스크림, t-shirt: 티셔츠, sun, zebra, robot, xylophone 실로폰, goldfish, 사과');
   await page.tap('text=＋ 목록에 추가');
   await page.waitForTimeout(300); await shot('02-edit');
+  const wordRow = (word) => page.locator('.word-row').filter({
+    has: page.locator(`.word-text[value="${word}"]`),
+  });
+  for (const [word, asset] of [
+    ['apple', '/twemoji@v17.0.3/assets/svg/1f34e.svg'],
+    ['goldfish', '/openmoji@17.0.0/color/svg/E000.svg'],
+    ['sun', '/openmoji@17.0.0/color/svg/2600.svg'],
+  ]) {
+    const image = wordRow(word).locator(`img[src$="${asset}"]`);
+    await image.evaluate((element) => element.decode());
+  }
+  assert.equal(await wordRow('xylophone').locator('.pic-fallback').innerText(), 'X');
+  assert.equal(await wordRow('zebra').locator('.pic-fallback').innerText(), 'Z');
   console.log('words in editor:', await page.$$eval('.word-text', (els) => els.map((e) => e.value)));
   console.log('note:', await page.textContent('.field .note').catch(() => null));
   await page.tap('text=저장'); await page.waitForTimeout(400); await shot('03-hub');

@@ -1,3 +1,5 @@
+import { useState, type ReactNode } from 'react';
+import { getEmojiArtwork } from '../lib/emojiArtwork';
 import type { Word } from '../lib/types';
 
 const COLORS = ['#ffd6a5', '#caffbf', '#9bf6ff', '#bdb2ff', '#ffc6ff', '#fdffb6', '#a0c4ff', '#ffadad'];
@@ -8,13 +10,25 @@ function colorFor(text: string) {
   return COLORS[h % COLORS.length];
 }
 
-/**
- * The picture for a word: uploaded photo > emoji > a colorful fallback tile.
- * `size` is a CSS length for the square box.
- * `fallback` decides what a word without a picture shows: the whole word, its first letter,
- * or a "?" (for games where showing letters would give the answer away).
- */
-export function WordPicture({ word, size = '8rem', fallback = 'text' }: { word: Word; size?: string; fallback?: 'text' | 'letter' | 'mystery' }) {
+function EmojiArtwork({ urls, alt, fallback }: { urls: string[]; alt: string; fallback: ReactNode }) {
+  const [index, setIndex] = useState(0);
+  const url = urls[index];
+  if (!url) return fallback;
+
+  return (
+    <img
+      className="pic-artwork"
+      src={url}
+      alt={alt}
+      draggable={false}
+      referrerPolicy="no-referrer"
+      onError={() => setIndex(index + 1)}
+    />
+  );
+}
+
+/** Show a photo, catalog artwork, or a letter tile. First-letter puzzles use a mystery tile. */
+export function WordPicture({ word, size = '8rem', fallback = 'letter' }: { word: Word; size?: string; fallback?: 'letter' | 'mystery' }) {
   const style = { width: size, height: size } as const;
   if (word.image) {
     return (
@@ -23,20 +37,19 @@ export function WordPicture({ word, size = '8rem', fallback = 'text' }: { word: 
       </div>
     );
   }
-  if (word.emoji) {
-    return (
-      <div className="pic" style={style} aria-label={word.text}>
-        <span className="pic-emoji" style={{ fontSize: `calc(${size} * 0.62)` }}>
-          {word.emoji}
-        </span>
-      </div>
-    );
-  }
-  const longest = Math.max(...word.text.split(' ').map((p) => p.length));
-  const scale = fallback === 'text' ? Math.min(0.3, 1.45 / longest) : 0.5;
+
+  const { urls, customEmoji } = getEmojiArtwork(word);
+  const tile = customEmoji ? (
+    <span className="pic-emoji" style={{ fontSize: `calc(${size} * 0.62)` }}>{customEmoji}</span>
+  ) : (
+    <span className="pic-fallback" style={{ background: colorFor(word.text), fontSize: `calc(${size} * 0.5)` }}>
+      {fallback === 'mystery' ? '?' : word.text.charAt(0).toUpperCase()}
+    </span>
+  );
+
   return (
-    <div className="pic pic-fallback" style={{ ...style, background: colorFor(word.text) }} aria-label={word.text}>
-      <span style={{ fontSize: `calc(${size} * ${scale.toFixed(3)})` }}>{fallback === 'text' ? word.text : fallback === 'letter' ? word.text[0].toUpperCase() : '?'}</span>
+    <div className="pic" style={style} aria-label={word.text}>
+      <EmojiArtwork key={urls.join('|')} urls={urls} alt={word.text} fallback={tile} />
     </div>
   );
 }
