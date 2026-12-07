@@ -9,9 +9,35 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet" />
     <title>Word Play</title>
+    <style>
+      .startup-screen {
+        max-width: 30rem;
+        margin: 12vh auto 0;
+        padding: 24px;
+        text-align: center;
+        font-family: system-ui, sans-serif;
+        color: #3b2f2a;
+      }
+      .startup-screen a { color: #8b4018; }
+    </style>
+    <script>
+      window.addEventListener('error', function (event) {
+        if (event.target && event.target.tagName === 'SCRIPT' && event.target.type === 'module') {
+          var status = document.getElementById('startup-message');
+          if (status) status.textContent = '앱을 불러오지 못했어요.';
+        }
+      }, true);
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="startup-screen">
+        <h1>Word Play</h1>
+        <p id="startup-message" role="status">단어장을 불러오는 중이에요.</p>
+        <a href="./">다시 열기</a>
+        <noscript>브라우저에서 자바스크립트를 켜면 Word Play를 열 수 있어요.</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
