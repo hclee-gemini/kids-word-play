@@ -29,7 +29,7 @@ const OUT = process.argv[2];
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(thumbnails[id], 'base64') });
   });
   await ctx.addInitScript(() => {
-    if (!location.hash.endsWith('/memory')) return;
+    if (!/\/(memory|balloon)$/.test(location.hash)) return;
     window.spokenWords = [];
     speechSynthesis.speak = (utterance) => window.spokenWords.push(utterance.text);
   });
@@ -171,14 +171,43 @@ const OUT = process.argv[2];
     if ((await page.$$('.slot:not(.filled)')).length === 0) await page.waitForTimeout(1900);
   }, '14-spell');
 
-  await play('balloon', async () => {
-    const bs = await page.$$('.balloon:not(.popped)');
-    for (const b of bs) {
-      await b.tap(); await page.waitForTimeout(250);
-      if (await page.$('.balloon.popped')) { await page.waitForTimeout(1500); break; }
-      await page.waitForTimeout(300);
+  await page.goto(`${B}?pirate-test#/play/${setId}/balloon`);
+  const sea = page.locator('.pirate-sea');
+  const ship = page.locator('.pirate-ship');
+  const targets = page.locator('.pirate-target');
+  await ship.waitFor();
+  await shot('15-pirate-a');
+  const startPosition = (await ship.boundingBox()).x;
+  await page.waitForFunction(() => window.spokenWords.length > 0);
+  const firstTarget = await page.evaluate(() => window.spokenWords.at(-1));
+  const wrongTarget = targets.filter({ hasNotText: new RegExp(`^${firstTarget}$`) }).first();
+  for (let i = 0; i < 2; i++) {
+    await wrongTarget.tap();
+    await sea.locator('.pirate-shot').waitFor({ state: 'attached' });
+    await page.getByText('다시 골라 봐요').waitFor();
+  }
+  await page.locator('.pirate-hint').waitFor();
+  await shot('15-pirate-hint');
+
+  const roundCount = await page.locator('.progress .dot').count();
+  for (let round = 0; round < roundCount; round++) {
+    // Replay from the speaker so the answer comes from the same audio path as the player's.
+    await page.getByRole('button', { name: '단어 듣기' }).tap();
+    const spoken = await page.evaluate(() => window.spokenWords.at(-1));
+    const target = sea.getByRole('button', { name: spoken, exact: true });
+    await target.tap();
+    await sea.locator('.pirate-shot').waitFor({ state: 'attached' });
+    await sea.locator('.pirate-target.hit').waitFor();
+    assert.ok(await target.isDisabled(), 'additional shots are locked while a hit is showing');
+    if (round === 0) await shot('15-pirate-hit');
+    await sea.locator('.pirate-target.hit').waitFor({ state: 'detached' });
+    if (round === 0) {
+      assert.ok((await ship.boundingBox()).x > startPosition, 'ship advances after a correct answer');
     }
-  }, '15-balloon');
+  }
+  await page.locator('.finished').waitFor();
+  await shot('15-pirate-z');
+  console.log('pirate ship finished');
 
   assert.deepEqual(errors, []);
   console.log('ERRORS: none');

@@ -808,72 +808,200 @@ h2 {
   border-color: var(--good);
 }
 
-/* ---------- balloons ---------- */
-.balloons {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
+/* ---------- pirate ship ---------- */
+.pirate-game {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 840px);
 }
-.balloon-hint {
+.pirate-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 64px;
+  text-align: center;
+}
+.pirate-prompt .speak {
+  flex: none;
+}
+.pirate-hint {
+  flex: none;
   animation: pop-in 0.3s;
 }
-.sky {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: clamp(12px, 3vw, 40px);
-  flex-wrap: wrap;
-  padding-top: 12px;
-}
-.balloon {
+.pirate-sea {
+  --ship-width: clamp(132px, 24vw, 200px);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: bob 3s ease-in-out infinite;
+  isolation: isolate;
+  display: grid;
+  align-items: start;
+  min-height: clamp(350px, 54dvh, 480px);
+  overflow: hidden;
+  padding: clamp(16px, 5vw, 38px);
+  border: 3px solid #7bcddd;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 86% 15%, #ffe8a3 0 30px, transparent 31px),
+    linear-gradient(#b4eff9 0 36%, #4fc9dd 36%, #188aa8 100%);
 }
-.balloon-body {
+.pirate-waves {
+  position: absolute;
+  z-index: -1;
+  inset: 43% 0 0;
+  background: radial-gradient(ellipse 20px 5px at 30px 21px, #d7fbff8c 92%, transparent 100%) 0 0 / 83px 51px;
+  animation: pirate-water 5s linear infinite;
+}
+@keyframes pirate-water {
+  to { background-position-x: -83px; }
+}
+.pirate-targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: stretch;
+  align-content: start;
+  gap: 12px;
+  padding-bottom: 150px;
+}
+.pirate-target {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 92px;
+  min-width: 0;
+  align-items: center;
+  padding: 12px 8px;
+  border: 3px solid #ad7434;
+  border-radius: 16px;
+  background: #fff1cb;
+  box-shadow: 0 5px 0 #8e633a;
+  color: #503018;
+}
+.pirate-target.hit {
+  border-color: #23854e;
+  background: #d9f7dc;
+  box-shadow: 0 5px 0 #23854e;
+}
+.pirate-target.miss {
+  border-color: #d36250;
+  animation: shake 0.35s;
+}
+.pirate-word {
+  font-family: var(--font-en);
+  font-size: clamp(1.15rem, 4vw, 1.8rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pirate-hit {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  color: #18794e;
+}
+.pirate-course {
+  position: absolute;
+  inset: auto calc(var(--ship-width) + 12px) 16px 12px;
+  height: calc(var(--ship-width) * 0.68);
+  pointer-events: none;
+}
+.pirate-ship {
+  position: absolute;
+  bottom: 0;
+  left: var(--ship-progress);
+  width: var(--ship-width);
+  height: 100%;
+  transition: left 0.8s ease-out;
+  animation: pirate-sail 2.6s ease-in-out infinite;
+}
+.pirate-ship.firing {
+  animation-play-state: paused;
+}
+@keyframes pirate-sail {
+  50% { transform: translate(9px, -5px); }
+}
+.pirate-ship span {
+  position: absolute;
+}
+.pirate-mast {
+  left: 49%;
+  top: 6%;
+  bottom: 23%;
+  width: 5%;
+  border-radius: 4px;
+  background: #6f3a25;
+}
+.pirate-flag {
+  left: 52%;
+  top: 2%;
   display: grid;
   place-items: center;
-  width: clamp(130px, 19vw, 190px);
-  height: clamp(160px, 23vw, 230px);
-  border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.65) 0 10%, transparent 11%), var(--c);
-  box-shadow: inset -10px -14px 0 rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s, opacity 0.15s;
+  width: 25%;
+  height: 19%;
+  background: #233854;
+  color: #ffe38a;
+  clip-path: polygon(0 0, 100% 0, 85% 50%, 100% 100%, 0 100%);
 }
-.balloon-text {
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: clamp(1.4rem, 3.4vw, 2.2rem);
-  color: #fff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-  padding: 0 10px;
-  text-align: center;
-  word-break: break-word;
+.pirate-sail {
+  left: 14%;
+  top: 20%;
+  width: 36%;
+  height: 48%;
+  border-radius: 22% 3% 8% 42%;
+  background: repeating-linear-gradient(#fff5d6 0 25%, #f39a66 25% 44%);
+  box-shadow: inset -4px 0 #0001;
 }
-.balloon-string {
-  width: 2px;
-  height: 60px;
-  background: #b9a58f;
+.pirate-jib {
+  left: 55%;
+  top: 24%;
+  width: 31%;
+  height: 42%;
+  background: #fff5d6;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
-.balloon.popped .balloon-body {
-  transform: scale(1.4);
-  opacity: 0;
+.pirate-hull {
+  inset: 65% 1% 5% 4%;
+  border-radius: 0 0 58% 55% / 0 0 100% 100%;
+  background: repeating-linear-gradient(#a84e2e 0 20%, #c97040 20% 37%);
+  border-top: 5px solid #f2af60;
+  box-shadow: inset 0 -5px #753b31;
 }
-.balloon.popped .balloon-string {
-  opacity: 0;
+.pirate-cannon {
+  top: 57%;
+  right: 3%;
+  width: 22%;
+  height: 11%;
+  border: 2px solid #1d2b46;
+  border-radius: 50% 18% 18% 24%;
+  background: #475875;
+  transform: rotate(-24deg);
 }
-.balloon.shake .balloon-body {
-  animation: shake 0.4s;
+.pirate-wake {
+  bottom: 7%;
+  left: -12%;
+  width: 70%;
+  height: 10%;
+  border-radius: 50%;
+  background: #ebffffa0;
 }
-.pop-fx {
+.pirate-shot {
   position: absolute;
-  top: 30%;
-  font-size: 4rem;
-  animation: pop-in 0.3s;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2c3b56;
+  box-shadow: inset 3px 3px #627998, 0 0 0 4px #ffdd8977;
+  pointer-events: none;
+  animation: pirate-shot 420ms ease-out both;
+}
+@keyframes pirate-shot {
+  from { transform: translate(-50%, -50%); }
+  to { transform: translate(calc(var(--shot-x) - 50%), calc(var(--shot-y) - 50%)); }
+}
+.pirate-feedback {
+  min-height: 1.25em;
+  margin: 0;
+  text-align: center;
+  color: #31536a;
 }
 
 /* ---------- finished & effects ---------- */
@@ -975,15 +1103,6 @@ h2 {
     opacity: 0;
   }
 }
-@keyframes bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2deg);
-  }
-  50% {
-    transform: translateY(-18px) rotate(2deg);
-  }
-}
 @keyframes fall {
   to {
     transform: translateY(120vh) rotate(360deg);
@@ -1041,8 +1160,16 @@ h2 {
     width: min(100%, 460px);
     gap: 12px;
   }
-  .balloon-string {
-    height: 28px;
+  .pirate-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: 112px;
+  }
+  .pirate-target {
+    min-height: 68px;
+  }
+  .pirate-prompt .speak {
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -1126,5 +1253,11 @@ h2 {
   .word-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pirate-ship {
+    transition: none;
   }
 }

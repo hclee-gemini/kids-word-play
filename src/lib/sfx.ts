@@ -39,9 +39,9 @@ export const sfx = {
   tap() {
     tone(520, 0, 0.08, 'sine', 0.1);
   },
-  pop() {
-    tone(900, 0, 0.06, 'square', 0.08);
-    tone(400, 0.04, 0.1, 'triangle', 0.1);
+  cannon() {
+    tone(310, 0, 0.08, 'triangle', 0.12);
+    tone(115, 0.03, 0.18, 'sine', 0.12);
   },
   flip() {
     tone(440, 0, 0.06, 'triangle', 0.08);

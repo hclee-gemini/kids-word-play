@@ -23,5 +23,5 @@ export const GAMES: GameInfo[] = [
   { id: 'memory', title: '짝 맞추기', subtitle: '강조된 단어의 그림 찾기', icon: '🧠', color: '#bdb2ff', minWords: 2, component: lazy(() => import('./Memory')) },
   { id: 'first', title: '첫 글자 찾기', subtitle: '_pple 빈칸 채우기', icon: '🔤', color: '#9bf6ff', minWords: 1, component: lazy(() => import('./FirstLetter')) },
   { id: 'spell', title: '철자 퍼즐', subtitle: '글자 순서대로 누르기', icon: '🧩', color: '#ffc6ff', minWords: 1, component: lazy(() => import('./Spelling')) },
-  { id: 'balloon', title: '풍선 터뜨리기', subtitle: '듣고 단어 읽기', icon: '🎈', color: '#fdffb6', minWords: 2, component: lazy(() => import('./Balloons')) },
+  { id: 'balloon', title: '해적선 대포', subtitle: '듣고 단어 표적 맞히기', icon: '🏴‍☠️', color: '#9bf6ff', minWords: 2, component: lazy(() => import('./PirateShip')) },
 ];
