@@ -28,6 +28,18 @@ const OUT = process.argv[2];
     const id = new URL(route.request().url()).pathname.split('/').at(-1);
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(thumbnails[id], 'base64') });
   });
+  const backups = new Map();
+  await ctx.route('**/api/library', (route) => {
+    const request = route.request();
+    const code = request.headers().authorization;
+    const sets = backups.get(code) ?? new Map();
+    for (const change of request.postDataJSON()?.changes ?? []) {
+      if (change.set) sets.set(change.id, change.set);
+      else sets.delete(change.id);
+    }
+    backups.set(code, sets);
+    return route.fulfill({ json: { sets: [...sets.values()].sort((a, b) => b.createdAt - a.createdAt) } });
+  });
   await ctx.addInitScript(() => {
     if (!/\/(balloon|slice)$/.test(location.hash)) return;
     window.spokenWords = [];

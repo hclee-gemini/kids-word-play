@@ -1,3 +1,6 @@
+import { libraryRequest } from './word-library.mjs';
+export { WordLibrary } from './word-library.mjs';
+
 const ORIGIN = 'https://openclipart.org';
 const CACHE = 'public, max-age=86400';
 const LIMIT = 12;
@@ -50,6 +53,7 @@ async function image(id) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/library') return libraryRequest(request, env);
     if (url.pathname !== '/api/clipart' && !url.pathname.startsWith('/api/clipart/')) {
       return env.ASSETS.fetch(request);
     }

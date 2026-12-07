@@ -239,7 +239,7 @@ export default function EditSet({ id, settings, updateSettings }: Props) {
         )}
 
         <p className="note">
-          그림 고르기에서 컬러 그림을 바꿀 수 있어요. 📷으로 직접 올린 사진은 이 기기에만 저장돼요.
+          그림 고르기에서 컬러 그림을 바꿀 수 있어요. 📷으로 직접 사진을 넣을 수도 있어요.
         </p>
 
         {original && (

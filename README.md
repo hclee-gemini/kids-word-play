@@ -45,8 +45,8 @@ python3 scripts/index-emoji-artwork.py openmoji.json twemoji-tree.json openmoji-
 
 ## 현재 구조 (1단계 MVP)
 
-- Vite, React, TypeScript로 만든 사이트입니다. Cloudflare Worker는 OpenClipart 검색 및 미리보기 이미지를 제공합니다.
-- 단어장은 브라우저 localStorage에 저장되며 기기 간 공유는 아직 안 됩니다.
+- Vite, React, TypeScript로 만든 사이트입니다. Cloudflare Worker는 OpenClipart 검색을 제공하고 SQLite 기반 Durable Object에 단어장을 저장합니다. Workers Free 플랜을 지원합니다.
+- 단어장은 먼저 브라우저에 저장하고, 서버에 자동 동기화합니다. 홈에서 **백업·복구 → 코드 복사**를 눌러 코드를 보관하면 브라우저를 초기화한 뒤나 다른 기기에서도 같은 단어장을 불러올 수 있습니다. 서버에 저장됐는지는 홈에서 확인할 수 있습니다.
 - 발음은 브라우저 내장 음성 합성(Web Speech API)을 쓰고, 효과음은 Web Audio로 합성합니다.
 
 ```
@@ -74,7 +74,7 @@ npm run build    # 결과물은 dist/
 | Build output directory | `dist` |
 | Node 버전 | `.nvmrc`에 지정 (22) |
 
-`main` 브랜치에 push하면 Cloudflare Workers에서 빌드 및 배포합니다. 로컬에서 이미지 검색까지 확인하려면 `npm run build` 후 `npx wrangler dev`를 실행합니다.
+`main` 브랜치에 push하면 Cloudflare Workers에서 빌드 및 배포합니다. 로컬에서 이미지 검색과 서버 저장을 확인하려면 `npm run build` 후 `npx wrangler dev`를 실행합니다. 포트 4178에서 실행한 Worker에 대해 `node scripts/e2e-library.cjs`로 저장과 복구를 검증할 수 있습니다.
 
 ## 다음 단계 (예정)
 

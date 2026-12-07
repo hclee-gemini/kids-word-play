@@ -1,3 +1,4 @@
+import { LibraryBackup } from '../components/LibraryBackup';
 import { WordPicture } from '../components/WordPicture';
 import { go } from '../lib/router';
 import { useWordSets } from '../lib/storage';
@@ -18,6 +19,7 @@ export default function Home() {
           ＋ 새 단어장
         </button>
       </header>
+      <LibraryBackup />
 
       {sets.length === 0 ? (
         <div className="empty">

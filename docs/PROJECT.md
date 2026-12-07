@@ -9,7 +9,7 @@
 - **목표:** 영어 단어를 입력하면 그림, 발음, 여러 놀이를 자동으로 만들어 주는 유아용 영단어 웹서비스
 - **저장소:** https://github.com/hclee-gemini/kids-word-play (기본 브랜치 `main`)
 - **인프라:** GitHub + Cloudflare Pages (무료). `main`에 push하면 자동 배포되도록 사용자가 연결함
-- **현재 단계:** 놀이 6종과 단어장 편집이 동작함. Cloudflare Worker로 OpenClipart 검색을 제공함
+- **현재 단계:** 놀이 6종과 단어장 편집이 동작함. Cloudflare Worker로 OpenClipart 검색과 복구 코드 기반 단어장 서버 저장을 제공함
 - **사용자와의 소통:** 한국어. 설계와 기획은 대화하면서 결정하는 방식
 
 ## 2. 확정된 결정과 가정
@@ -61,8 +61,8 @@ Word    { id, text, meaning?, emoji?, image?, clipartId? }   // image는 320px J
 WordSet { id, title, words: Word[], createdAt, updatedAt }
 ```
 
-단어장 저장 위치는 localStorage 키 `kwp.sets.v1`입니다. 화면과 그림 난이도 설정은 `kwp.play-settings.v1`에 저장하며 모든 단어장의 놀이에 적용합니다. 처음 열면 과일과 동물 샘플 단어장 2개가 들어갑니다.
-2단계에서 서버 저장으로 옮길 때는 `storage.ts`의 `useWordSets()`만 바꾸고 나머지는 그대로 두는 것이 목표입니다.
+단어장은 브라우저의 `kwp.sets.v1`에 저장한 뒤 Cloudflare SQLite Durable Object에 동기화합니다. 브라우저 데이터가 지워지면 보관한 복구 코드로 서버 단어장을 다시 불러옵니다. 화면과 그림 난이도 설정은 `kwp.play-settings.v1`에 저장하며 모든 단어장의 놀이에 적용합니다. 처음 열면 과일과 동물 샘플 단어장 2개가 들어갑니다.
+이전 버전의 브라우저 단어장은 같은 키에서 읽어 서버 저장 대기 목록으로 옮깁니다.
 
 ### 3.3 라우팅
 
@@ -130,7 +130,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 ### 5.2 2단계: 서버와 AI 생성
 
 - Cloudflare Workers(Hono) + D1 + R2 구성, `wrangler.jsonc` 추가
-- 단어장 서버 저장과 **공유 링크**. 서버 전에 JSON 내보내기와 가져오기를 먼저 넣어도 좋음
+- 읽기 전용 **공유 링크**와 JSON 내보내기·가져오기
 - Workers AI로 단어별 그림 생성(스타일 일관성 확인 필요), TTS로 발음 생성, 결과는 R2에 캐싱해서 같은 단어는 다시 만들지 않기
 - 그림이 이모지에 없는 단어의 처리: AI 생성 또는 이미지 검색
 - 한글 뜻 자동 채우기 (선택)
@@ -157,7 +157,7 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
 
 ## 6. 알려진 한계
 
-- 단어장이 브라우저 안에만 있어 기기 간 공유가 안 되고, 브라우저 데이터를 지우면 사라짐
+- 브라우저 데이터를 지우기 전에 홈에서 서버 저장 완료를 확인하고 복구 코드를 따로 보관해야 함
 - localStorage 용량(약 5MB) 때문에 사진을 많이 올리면 저장이 실패함. 이때 오류 메시지는 표시함
 - 영어로 시작하지 않는 항목(한글만 입력 등)은 건너뜀. 편집 화면에 안내 문구가 나옴
 - 이모지와 OpenClipart 컬러 그림을 찾지 못하면 첫 글자 타일로 표시됨

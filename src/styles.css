@@ -193,6 +193,22 @@ h2 {
 }
 
 /* ---------- home ---------- */
+.library-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.library-dialog .field {
+  margin-top: 16px;
+  margin-bottom: 10px;
+}
+.library-dialog input {
+  min-width: 0;
+}
+
 .artwork-credits {
   margin-top: 32px;
   text-align: center;
@@ -1312,7 +1328,8 @@ h2 {
 .word-actions {
   flex-wrap: wrap;
 }
-.clipart-picker {
+.clipart-picker,
+.library-dialog {
   width: min(calc(100% - 24px), 540px);
   max-height: 85dvh;
   padding: 16px;
@@ -1321,7 +1338,8 @@ h2 {
   background: var(--bg);
   color: var(--ink);
 }
-.clipart-picker::backdrop {
+.clipart-picker::backdrop,
+.library-dialog::backdrop {
   background: rgb(59 47 42 / 50%);
 }
 .clipart-header,
