@@ -66,7 +66,7 @@ export default function Memory({ set, onRestart }: GameProps) {
 
   return (
     <GameFrame title="짝 맞추기" setId={set.id} progress={matched.length} total={words.length} finished={finished} onRestart={onRestart}>
-      <div className="memory" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+      <div className="memory" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {cards.map((c, idx) => {
           const w = words.find((x) => x.id === c.wordId)!;
           const isMatched = matched.includes(c.wordId);

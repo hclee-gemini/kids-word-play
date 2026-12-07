@@ -45,7 +45,7 @@ export default function ListenChoose({ set, onRestart }: GameProps) {
         <div className="listen">
           <div className="prompt">
             <SpeakButton big onClick={() => speak(word.text)} />
-            <p className="hint">잘 듣고 그림을 골라요</p>
+            <p className="hint">🔊를 눌러 듣고 그림을 골라요</p>
           </div>
           <div className={`choices choices-${options.length}`}>
             {options.map((o) => {

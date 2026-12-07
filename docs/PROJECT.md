@@ -7,7 +7,7 @@
 ## 1. 한눈에 보기
 
 - **목표:** 영어 단어를 입력하면 그림, 발음, 여러 놀이를 자동으로 만들어 주는 유아용 영단어 웹서비스
-- **저장소:** https://github.com/hclee-gemini/kids-word-play (비공개, 기본 브랜치 `main`)
+- **저장소:** https://github.com/hclee-gemini/kids-word-play (기본 브랜치 `main`)
 - **인프라:** GitHub + Cloudflare Pages (무료). `main`에 push하면 자동 배포되도록 사용자가 연결함
 - **현재 단계:** 1단계 MVP 완료. 서버 없는 정적 사이트이고, 놀이 6종이 동작함
 - **사용자와의 소통:** 한국어. 설계와 기획은 대화하면서 결정하는 방식
@@ -20,7 +20,7 @@
 |---|---|---|
 | 인프라 | GitHub + Cloudflare (무료 테스트) | 사용자가 정함 |
 | 대상 연령 | 알파벳을 아는 아이 (4~7세로 가정) | 사용자: "알파벳은 알고 있고" |
-| 기기 | 태블릿 우선, 폰도 깨지지 않게 | 사용자가 정함 |
+| 기기 | Android 태블릿 우선, Android 휴대폰 Chrome 지원 | 사용자가 정함 |
 | 입력하는 사람 | 부모 또는 선생님 | **가정.** 사용자가 답하지 않음 |
 | 단어 입력 | 영어 단어 + 선택적 한글 뜻 | **가정** |
 | 그림 | 내장 이모지 사전 + 사진 업로드 | **가정.** AI 그림은 2단계 |
@@ -121,9 +121,9 @@ WordSet { id, title, words: Word[], createdAt, updatedAt }
    - 사용자에게 `*.pages.dev` 주소, 또는 Cloudflare의 빌드 오류 메시지를 받을 것
    - 새 Cloudflare 화면은 Workers가 기본일 수 있음. Workers로 연결됐다면 `wrangler.jsonc`(정적 에셋 설정)를 추가해야 함
    - Pages 설정값: Build command `npm run build`, Output `dist`, Node 22
-2. **실제 태블릿 확인.** 자동 테스트로는 소리를 들을 수 없었습니다. 확인할 것:
+2. **실제 Android 태블릿과 휴대폰에서 Chrome 확인.** 자동 테스트로는 소리를 들을 수 없었습니다. 확인할 것:
    - 발음 음성이 자연스러운지, 기기에 영어 음성이 있는지
-   - iPad Safari는 사용자 터치 없이 소리를 막는 경우가 있음. 놀이 화면 진입 후 첫 발음이 안 나오면 "시작" 버튼을 두는 방식으로 고칠 것
+   - 첫 자동 발음과 🔊 버튼을 눌렀을 때의 발음, 놀이 효과음 재생 여부
    - 이모지 모양은 기기마다 다름
 3. **가정한 항목 확인** (2장 표). 특히 사용자가 부모인지 선생님인지, 연령대를 확정할 것
 
@@ -177,11 +177,14 @@ npm run preview -- --port 4173 --strictPort
 
 ```bash
 npm run build && (npx vite preview --port 4173 --strictPort &)
-mkdir -p /tmp/shots && node scripts/e2e-smoke.cjs /tmp/shots
+mkdir -p /tmp/shots/tablet /tmp/shots/phone
+node scripts/e2e-smoke.cjs /tmp/shots/tablet
+node scripts/e2e-smoke.cjs /tmp/shots/phone phone
 ```
 
-- 스크립트는 새 단어장을 만들고 6개 놀이를 끝까지 풀고, 폰 화면까지 확인한 뒤 `ERRORS: none`을 출력합니다.
-- 풍선과 힌트 타일은 계속 움직여서 Playwright의 `click()`이 "stable" 대기에서 멈춥니다. 그래서 `dispatchEvent('click')`을 씁니다.
+- Android Chrome을 에뮬레이션하며 태블릿(1180×820), 휴대폰(360×800) 모드에서 각각 새 단어장 생성과 놀이 6종을 터치로 검증합니다.
+- 화면 가로 넘침, 놀이 미완료, 콘솔 오류가 있으면 테스트가 실패합니다. 실제 발음과 효과음은 Android 기기에서 확인합니다.
+- 설치된 Chromium을 쓰려면 `CHROMIUM_PATH`에 실행 파일 경로를 지정할 수 있습니다.
 
 ## 8. 작업 규칙 메모
 

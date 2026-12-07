@@ -66,7 +66,9 @@ h2 {
 .page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 24px 48px;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(48px, env(safe-area-inset-bottom));
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
 }
 
 .btn {
@@ -414,6 +416,8 @@ h2 {
   display: flex;
   flex-direction: column;
   padding: max(12px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 .game-bar {
   display: flex;
@@ -503,6 +507,7 @@ h2 {
   opacity: 0.3;
 }
 .flash-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -514,6 +519,8 @@ h2 {
   animation: card-in 0.35s ease-out;
 }
 .flash-word {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-en);
   font-weight: 700;
   font-size: clamp(2.6rem, 8vw, 5rem);
@@ -543,12 +550,15 @@ h2 {
   width: 100%;
 }
 .choices {
+  max-width: 100%;
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
   justify-content: center;
 }
 .choice {
+  min-width: 0;
+  max-width: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -573,6 +583,8 @@ h2 {
   transform: scale(1.08);
 }
 .choice-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-en);
   font-weight: 700;
   font-size: 1.6rem;
@@ -629,6 +641,8 @@ h2 {
   animation: shake 0.4s;
 }
 .mcard-text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-en);
   font-weight: 700;
   font-size: clamp(1.4rem, 3.4vw, 2.4rem);
@@ -650,12 +664,16 @@ h2 {
   display: flex;
   align-items: center;
   gap: 28px;
+  max-width: 100%;
   background: #fff;
   border-radius: 36px;
   padding: 20px 32px;
   box-shadow: 0 10px 0 rgba(59, 47, 42, 0.1);
 }
 .blank-word {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   position: relative;
   font-family: var(--font-en);
   font-weight: 700;
@@ -737,6 +755,7 @@ h2 {
   width: 24px;
 }
 .tiles {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -744,8 +763,8 @@ h2 {
   max-width: 900px;
 }
 .tile {
-  width: min(13vw, 100px);
-  height: min(13vw, 100px);
+  width: clamp(52px, 13vw, 100px);
+  height: clamp(52px, 13vw, 100px);
   border-radius: 24px;
   background: #ffe066;
   border: 4px solid #fcc419;
@@ -964,25 +983,59 @@ h2 {
   }
 }
 
-/* Phone portrait: stack big layouts */
+/* Compact touch screens */
 @media (max-width: 700px) {
-  .flash {
+  .game-bar {
     gap: 8px;
+    margin-bottom: 16px;
+  }
+  .game-title {
+    font-size: 1.2rem;
+  }
+  .progress {
+    font-size: 1rem;
+  }
+  .flash {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
   .flash-card {
+    grid-column: 1 / -1;
+    grid-row: 1;
     padding: 20px;
   }
   .nav-btn {
     width: 56px;
     height: 56px;
+    justify-self: center;
   }
   .letter-top,
   .spell-top {
     flex-direction: column;
     gap: 12px;
+    padding: 16px;
   }
-  .game-title {
-    font-size: 1.2rem;
+  .choice {
+    width: calc((100% - 12px) / 2);
+    padding: 8px;
+  }
+  .choices {
+    width: min(100%, 460px);
+    gap: 12px;
+  }
+  .memory {
+    gap: 8px;
+  }
+  .mcard {
+    min-height: 52px;
+  }
+  .mcard-text {
+    padding: 0 4px;
+    font-size: clamp(0.85rem, 3.6vw, 1.25rem);
+  }
+  .balloon-string {
+    height: 28px;
   }
 }
 

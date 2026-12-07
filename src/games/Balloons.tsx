@@ -54,7 +54,7 @@ export default function Balloons({ set, onRestart }: GameProps) {
         <div className="balloons">
           <div className="prompt">
             <SpeakButton big onClick={() => speak(word.text)} />
-            <p className="hint">들리는 단어 풍선을 터뜨려요</p>
+            <p className="hint">🔊를 눌러 듣고 풍선을 터뜨려요</p>
             {misses >= 2 && (
               <div className="balloon-hint">
                 <WordPicture word={word} size="4.5rem" fallback="letter" />
