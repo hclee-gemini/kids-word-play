@@ -24,14 +24,21 @@ export function speechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-export function speak(text: string, opts: { rate?: number } = {}): void {
-  if (!speechSupported()) return;
+export function speak(text: string, opts: { rate?: number; onSettled?: () => void } = {}): void {
+  if (!speechSupported()) {
+    opts.onSettled?.();
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
   u.lang = voice?.lang ?? 'en-US';
   u.rate = opts.rate ?? 0.8;
   u.pitch = 1.1;
+  if (opts.onSettled) {
+    u.onend = opts.onSettled;
+    u.onerror = opts.onSettled;
+  }
   speechSynthesis.speak(u);
 }
 

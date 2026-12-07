@@ -1004,6 +1004,135 @@ h2 {
   color: #31536a;
 }
 
+/* ---------- word slice ---------- */
+.slice-game {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 840px);
+}
+.slice-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 64px;
+  text-align: center;
+}
+.slice-prompt .speak,
+.slice-hint {
+  flex: none;
+}
+.slice-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: center;
+  min-height: 300px;
+  gap: 14px;
+  overflow: hidden;
+  padding: clamp(16px, 4vw, 36px);
+  border: 3px solid #8bc4a0;
+  border-radius: 28px;
+  background: repeating-linear-gradient(-35deg, #e1f4dc 0 24px, #eaf8e3 24px 48px);
+}
+.slice-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  animation: slice-drop 0.58s cubic-bezier(0.24, 0.8, 0.3, 1.15) var(--drop-delay) both;
+}
+@keyframes slice-drop {
+  from { transform: translateY(-120px) rotate(-7deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0); opacity: 1; }
+}
+.slice-target {
+  display: grid;
+  text-align: center;
+  min-width: 0;
+}
+.slice-target.miss {
+  animation: shake 0.35s;
+  outline: 3px solid #d36250;
+  border-radius: 20px;
+}
+.slice-target.cut .slice-face {
+  visibility: hidden;
+}
+.slice-face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+  padding: 8px 6px;
+  border: 3px solid #37614c;
+  border-radius: 20px;
+  background: var(--slice-color);
+  color: #243e35;
+  text-align: center;
+}
+.slice-word {
+  max-width: 100%;
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+.slice-effect,
+.slice-piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+}
+.slice-piece-top {
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 0 66%);
+  animation: slice-top 0.52s ease-out both;
+}
+.slice-piece-bottom {
+  clip-path: polygon(0 66%, 100% 34%, 100% 100%, 0 100%);
+  animation: slice-bottom 0.52s ease-out both;
+}
+@keyframes slice-top {
+  to { transform: translate(-8%, -16%) rotate(-7deg); }
+}
+@keyframes slice-bottom {
+  to { transform: translate(9%, 17%) rotate(7deg); }
+}
+.slice-streak {
+  position: absolute;
+  top: 48%;
+  left: -8%;
+  width: 116%;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 4px #fcf7bd;
+  transform: rotate(-15deg);
+  animation: slice-streak 0.48s ease-out both;
+}
+@keyframes slice-streak {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.slice-feedback {
+  min-height: 1.25em;
+  margin: 0;
+  text-align: center;
+  color: #37614c;
+}
+@media (max-width: 700px) {
+  .slice-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .slice-prompt .speak {
+    width: 56px;
+    height: 56px;
+  }
+}
+
 /* ---------- finished & effects ---------- */
 .finished {
   display: flex;

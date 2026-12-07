@@ -43,6 +43,10 @@ export const sfx = {
     tone(310, 0, 0.08, 'triangle', 0.12);
     tone(115, 0.03, 0.18, 'sine', 0.12);
   },
+  slice() {
+    tone(780, 0, 0.08, 'triangle', 0.12);
+    tone(960, 0.06, 0.16, 'triangle', 0.14);
+  },
   flip() {
     tone(440, 0, 0.06, 'triangle', 0.08);
   },

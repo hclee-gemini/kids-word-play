@@ -29,15 +29,18 @@ const OUT = process.argv[2];
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(thumbnails[id], 'base64') });
   });
   await ctx.addInitScript(() => {
-    if (!/\/(memory|balloon)$/.test(location.hash)) return;
+    if (!/\/(memory|balloon|slice)$/.test(location.hash)) return;
     window.spokenWords = [];
-    speechSynthesis.speak = (utterance) => window.spokenWords.push(utterance.text);
+    speechSynthesis.speak = (utterance) => {
+      window.spokenWords.push(utterance.text);
+      window.finishSpeech = () => utterance.onend?.(new Event('end'));
+    };
   });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  const B = 'http://localhost:4173/';
+  const B = process.env.KWP_TEST_URL ?? 'http://localhost:4173/';
   const shot = async (name) => {
     const { width, scrollWidth } = await page.evaluate(() => ({
       width: document.documentElement.clientWidth,
@@ -208,6 +211,40 @@ const OUT = process.argv[2];
   await page.locator('.finished').waitFor();
   await shot('15-pirate-z');
   console.log('pirate ship finished');
+
+  await page.goto(`${B}?slice-test#/play/${setId}/slice`);
+  await page.getByRole('button', { name: '단어 듣고 시작' }).tap();
+  await page.waitForFunction(() => window.spokenWords.length === 1);
+  assert.equal(await page.locator('.slice-target').count(), 0, 'cards wait for pronunciation to finish');
+  await page.evaluate(() => window.finishSpeech());
+  const sliceBoard = page.locator('.slice-board');
+  await sliceBoard.locator('.slice-target').first().waitFor();
+  await shot('16-slice-a');
+  let sliceSpeechCount = 1;
+  for (let round = 0; round < roundCount; round++) {
+    if (round > 0) {
+      await page.waitForFunction((previous) => window.spokenWords.length > previous, sliceSpeechCount);
+      assert.equal(await sliceBoard.locator('.slice-target').count(), 0);
+      await page.evaluate(() => window.finishSpeech());
+    }
+    const spoken = await page.evaluate(() => window.spokenWords.at(-1));
+    if (round === 0) {
+      const wrong = sliceBoard.locator('.slice-target').filter({ hasNotText: new RegExp(`^${spoken}$`) }).first();
+      await wrong.tap();
+      await page.locator('.slice-feedback').getByText('다시 골라 봐요').waitFor();
+      assert.equal(await sliceBoard.locator('.slice-piece').count(), 0);
+    }
+    await sliceBoard.getByRole('button', { name: spoken, exact: true }).tap();
+    await sliceBoard.locator('.slice-piece').first().waitFor();
+    assert.equal(await sliceBoard.locator('.slice-piece').count(), 2);
+    assert.equal(await sliceBoard.locator('.slice-target:enabled').count(), 0);
+    if (round === 0) await shot('16-slice-hit');
+    sliceSpeechCount = await page.evaluate(() => window.spokenWords.length);
+    await sliceBoard.locator('.slice-piece').first().waitFor({ state: 'detached' });
+  }
+  await page.locator('.finished').waitFor();
+  await shot('16-slice-z');
+  console.log('word slice finished');
 
   assert.deepEqual(errors, []);
   console.log('ERRORS: none');
