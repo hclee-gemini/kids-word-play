@@ -686,16 +686,14 @@ h2 {
 }
 
 /* ---------- first letter ---------- */
-.letter-game,
-.spell {
+.letter-game {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 32px;
   width: 100%;
 }
-.letter-top,
-.spell-top {
+.letter-top {
   display: flex;
   align-items: center;
   gap: 28px;
@@ -756,7 +754,144 @@ h2 {
   color: var(--good);
 }
 
-/* ---------- spelling ---------- */
+/* ---------- treasure chest ---------- */
+.treasure-game {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 840px);
+  gap: clamp(14px, 2.5cqw, 26px);
+}
+.treasure-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 5cqw, 56px);
+  width: 100%;
+  min-height: clamp(168px, 28cqw, 250px);
+  padding: 10px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 64% 28%, #ffe9a1 0%, transparent 59%),
+    linear-gradient(150deg, #fff7de, #f5cd84);
+  box-shadow: inset 0 0 0 2px #e0aa59;
+}
+.treasure-prompt,
+.treasure-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.treasure-outcome {
+  color: #6c3a1c;
+  font-size: clamp(1.1rem, 4cqw, 1.6rem);
+}
+.treasure-chest {
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  width: clamp(140px, 37cqw, 232px);
+  aspect-ratio: 1.35;
+  perspective: 460px;
+}
+.treasure-chest::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 15%;
+  border-radius: 50%;
+  background: #84411640;
+}
+.treasure-interior,
+.treasure-lid,
+.treasure-front {
+  position: absolute;
+  inset-inline: 5%;
+  border: 4px solid #9b541e;
+}
+.treasure-interior {
+  bottom: 31%;
+  height: 26%;
+  border-radius: 45% 45% 15% 15%;
+  background: #492119;
+}
+.treasure-lid {
+  bottom: 42%;
+  height: 39%;
+  border-radius: 44% 44% 4px 4px;
+  background:
+    linear-gradient(90deg, transparent 12%, #f4cb60 12% 20%, transparent 20% 80%, #f4cb60 80% 88%, transparent 88%),
+    repeating-linear-gradient(#c96e36 0%, #ad4d22 46%, #8e3c21 49%, #d77e3f 53%);
+  box-shadow: inset 0 5px #ffdc83;
+  transform: rotateX(var(--lid-angle));
+  transform-origin: center top;
+  transition: transform 420ms ease-out;
+}
+.treasure-front {
+  bottom: 6%;
+  height: 37%;
+  border-radius: 7px 7px 19px 19px;
+  background:
+    linear-gradient(90deg, transparent 12%, #e5a942 12% 20%, transparent 20% 80%, #e5a942 80% 88%, transparent 88%),
+    repeating-linear-gradient(#9e461d 0%, #a85728 44%, #783618 50%, #bb6832 54%);
+  box-shadow: inset 0 5px #f4c762, inset 0 -5px #c2832c;
+}
+.treasure-lock {
+  display: grid;
+  place-items: center;
+  margin: -9px auto 0;
+  width: 21%;
+  height: 64%;
+  border: 2px solid #a35916;
+  border-radius: 6px;
+  background: linear-gradient(#fff08e, #e5a82f);
+}
+.treasure-lock::before {
+  content: '';
+  width: 24%;
+  height: 45%;
+  border-radius: 60% 60% 30% 30%;
+  background: #623319;
+}
+.treasure-light {
+  position: absolute;
+  inset: 0 -12% 16%;
+  background: radial-gradient(ellipse, #fffce1 8%, #ffd95b 35%, transparent 67%);
+  opacity: 0;
+}
+.treasure-chest.open .treasure-light {
+  opacity: 1;
+  transition: opacity 450ms ease-out;
+}
+.treasure-prizes {
+  position: absolute;
+  inset: 9% 0 auto;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  font-size: clamp(23px, 5.8cqw, 45px);
+  line-height: 1;
+  animation: treasure-rise 640ms cubic-bezier(.18, .75, .35, 1.25) both;
+}
+.treasure-prizes span:nth-child(even) {
+  transform: translateY(-30%);
+}
+.treasure-prizes span:nth-child(3) {
+  transform: translateY(-60%);
+}
+@keyframes treasure-rise {
+  from { opacity: 0; transform: translateY(65%) scale(0.48); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .treasure-lid,
+  .treasure-chest.open .treasure-light {
+    transition: none;
+  }
+}
+
+
 .slots {
   position: relative;
   display: flex;
@@ -767,14 +902,15 @@ h2 {
 .slot {
   display: grid;
   place-items: center;
-  width: min(11cqw, 84px);
-  height: min(13cqw, 96px);
+  width: clamp(26px, 8cqw, 68px);
+  height: clamp(33px, 9cqw, 76px);
   border-radius: 18px;
   background: #fff;
   border: 4px dashed #e3cfb0;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: min(8cqw, 3.6rem);
+  font-size: clamp(1.15rem, 6cqw, 3rem);
+  line-height: 1;
 }
 .slot.next {
   border-color: var(--primary);
@@ -787,7 +923,10 @@ h2 {
   animation: pop-in 0.3s;
 }
 .slot-gap {
-  width: 24px;
+  align-self: center;
+  min-width: clamp(8px, 2cqw, 20px);
+  text-align: center;
+  font: 700 1.3rem var(--font-en);
 }
 .tiles {
   width: 100%;
@@ -798,8 +937,8 @@ h2 {
   max-width: 900px;
 }
 .tile {
-  width: clamp(52px, 13cqw, 100px);
-  height: clamp(52px, 13cqw, 100px);
+  width: clamp(52px, 10cqw, 76px);
+  height: clamp(52px, 10cqw, 76px);
   border-radius: 24px;
   background: #ffe066;
   border: 4px solid #fcc419;
@@ -1713,8 +1852,7 @@ h2 {
     height: 56px;
     justify-self: center;
   }
-  .letter-top,
-  .spell-top {
+  .letter-top {
     flex-direction: column;
     gap: 12px;
     padding: 16px;

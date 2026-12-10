@@ -41,7 +41,7 @@ const OUT = process.argv[2];
     return route.fulfill({ json: { sets: [...sets.values()].sort((a, b) => b.createdAt - a.createdAt) } });
   });
   await ctx.addInitScript(() => {
-    if (!/\/(balloon|slice|monsters)$/.test(location.hash)) return;
+    if (!/\/(spell|balloon|slice|monsters)$/.test(location.hash)) return;
     window.spokenWords = [];
     speechSynthesis.speak = (utterance) => {
       window.spokenWords.push(utterance.text);
@@ -102,6 +102,8 @@ const OUT = process.argv[2];
   await page.locator('img[src="/api/clipart/103"]').waitFor({ state: 'visible' });
 
   assert.equal(await page.locator('.game-card').count(), 7);
+  assert.equal(await page.getByRole('button', { name: /보물상자/ }).count(), 1);
+  assert.equal(await page.getByRole('button', { name: /철자 퍼즐/ }).count(), 0);
   assert.equal(await page.getByText('짝 맞추기', { exact: true }).count(), 0);
   assert.equal(await page.locator('.game-card').filter({ hasText: '낱말 베기' }).locator('.game-icon').innerText(), '⚔️');
 
@@ -131,7 +133,8 @@ const OUT = process.argv[2];
   assert.equal(await page.locator('.word-strip .pic').count() > 0, !hidePictures);
 
   async function play(game, solver, name) {
-    await page.goto(`${B}#/play/${setId}/${game}`); await page.waitForTimeout(700);
+    const query = game === 'spell' ? '?treasure-test' : '';
+    await page.goto(`${B}${query}#/play/${setId}/${game}`); await page.waitForTimeout(700);
     await shot(`${name}-a`);
     if (hidePictures) assert.equal(await page.locator('.game .pic').count(), 0);
     for (let i = 0; i < 60; i++) {
@@ -160,19 +163,46 @@ const OUT = process.argv[2];
     if (await page.$('.letter-btn.right')) await page.waitForTimeout(1700);
   }, '13-first');
 
-  let spellShot = false;
+  let treasureShot = false;
+  let checkedTreasurePrompt = false;
   await play('spell', async () => {
-    const tiles = await page.$$('.tile:not(.used)');
-    for (const t of tiles) {
-      const before = (await page.$$('.slot.filled')).length;
-      await t.tap(); await page.waitForTimeout(120);
-      const after = (await page.$$('.slot.filled')).length;
-      if (after > before) break;
-      await page.waitForTimeout(400);
+    const chest = page.locator('.treasure-chest');
+    const opening = () => chest.evaluate((element) => parseFloat(element.style.getPropertyValue('--lid-angle')));
+    if (!checkedTreasurePrompt) {
+      assert.equal(Math.abs(await opening()), 0);
+      assert.equal(await page.locator('.treasure-prompt .pic').count(), hidePictures ? 0 : 1);
+      await page.waitForFunction(() => window.spokenWords.length > 0);
+      const heard = await page.evaluate(() => window.spokenWords.at(-1));
+      await page.getByRole('button', { name: '다시 듣기' }).tap();
+      await page.waitForFunction(() => window.spokenWords.length >= 2);
+      assert.equal(await page.evaluate(() => window.spokenWords.at(-1)), heard);
+      checkedTreasurePrompt = true;
     }
-    if (!spellShot && (await page.$$('.slot.filled')).length >= 2) { spellShot = true; await shot('14-spell-mid'); }
-    if ((await page.$$('.slot:not(.filled)')).length === 0) await page.waitForTimeout(1900);
-  }, '14-spell');
+
+    const before = await page.locator('.slot.filled').count();
+    const beforeOpening = await opening();
+    for (const tile of await page.$$('.tile:not(.used)')) {
+      await tile.tap();
+      const after = await page.locator('.slot.filled').count();
+      if (after > before) {
+        assert.ok(await opening() < beforeOpening, 'a correct letter opens the chest further');
+        break;
+      }
+      assert.equal(await opening(), beforeOpening, 'a wrong letter leaves the chest in place');
+    }
+    if (await chest.evaluate((element) => element.classList.contains('open'))) {
+      assert.equal(await opening(), -74);
+      await page.getByRole('status').filter({ hasText: '보물을 찾았어요!' }).waitFor();
+      assert.equal(await page.locator('.treasure-prizes span').count(), 5);
+      if (!treasureShot) {
+        await shot('14-treasure-open');
+        treasureShot = true;
+      }
+      await page.getByRole('button', { name: '다음', exact: true }).tap();
+    } else {
+      assert.equal(await page.locator('.treasure-prizes').count(), 0);
+    }
+  }, '14-treasure');
 
   await page.goto(`${B}?pirate-test#/play/${setId}/balloon`);
   const sea = page.locator('.pirate-sea');
