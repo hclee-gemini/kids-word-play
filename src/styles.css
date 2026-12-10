@@ -520,6 +520,17 @@ h2 {
   color: #ffc107;
   transform: scale(1.15);
 }
+.speech-notice {
+  max-width: 40rem;
+  margin: 10px auto;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff1d9;
+  color: #753c27;
+  text-align: center;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
 .game-body {
   flex: 1;
   display: flex;

@@ -1,3 +1,4 @@
+import { SpeechNotice } from '../components/SpeechNotice';
 import { WordPicture } from '../components/WordPicture';
 import { GAMES } from '../games/registry';
 import { go } from '../lib/router';
@@ -42,6 +43,7 @@ export default function SetHub({ id, hidePictures }: Props) {
         ))}
       </div>
 
+      <SpeechNotice />
       <h2 className="section-title">어떤 놀이를 할까요?</h2>
       <div className="game-grid">
         {GAMES.map((g) => {

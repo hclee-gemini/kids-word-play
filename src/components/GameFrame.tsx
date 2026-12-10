@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { go } from '../lib/router';
 import { sfx } from '../lib/sfx';
+import { SpeechNotice } from './SpeechNotice';
 
 interface Props {
   title: string;
@@ -32,6 +33,7 @@ export function GameFrame({ title, setId, progress, total, finished, onRestart, 
           ))}
         </div>
       </header>
+      {!finished && <SpeechNotice inGame />}
       <main className="game-body">{finished ? <Finished setId={setId} onRestart={onRestart} /> : children}</main>
     </div>
   );

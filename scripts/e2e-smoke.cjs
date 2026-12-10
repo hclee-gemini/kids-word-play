@@ -195,12 +195,20 @@ const OUT = process.argv[2];
   else await page.locator('.pirate-hint').waitFor();
   await shot('15-pirate-hint');
 
+  async function replayPrompt() {
+    const before = await page.evaluate(() => window.spokenWords.length);
+    await page.getByRole('button', { name: '단어 듣기' }).tap();
+    await page.waitForFunction((count) => window.spokenWords.length > count, before);
+    return page.evaluate(() => {
+      window.finishSpeech();
+      return window.spokenWords.at(-1);
+    });
+  }
+
   const roundCount = await page.locator('.progress .dot').count();
   for (let round = 0; round < roundCount; round++) {
     // Replay from the speaker so the answer comes from the same audio path as the player's.
-    await page.getByRole('button', { name: '단어 듣기' }).tap();
-    const spoken = await page.evaluate(() => window.spokenWords.at(-1));
-    await page.evaluate(() => window.finishSpeech());
+    const spoken = await replayPrompt();
     const target = sea.getByRole('button', { name: spoken, exact: true });
     await target.tap();
     await sea.locator('.pirate-shot').waitFor({ state: 'attached' });
@@ -277,9 +285,7 @@ const OUT = process.argv[2];
   assert.equal(await hall.locator('.monster-target.down').count(), 0);
 
   for (let round = 0; round < roundCount; round++) {
-    await page.getByRole('button', { name: '단어 듣기' }).tap();
-    const spoken = await page.evaluate(() => window.spokenWords.at(-1));
-    await page.evaluate(() => window.finishSpeech());
+    const spoken = await replayPrompt();
     await hall.getByRole('button', { name: spoken, exact: true }).tap();
     await hall.locator('.monster-pellet').waitFor({ state: 'attached' });
     await hall.locator('.monster-target.down').waitFor();
