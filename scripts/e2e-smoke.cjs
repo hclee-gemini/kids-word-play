@@ -45,6 +45,7 @@ const OUT = process.argv[2];
     window.spokenWords = [];
     speechSynthesis.speak = (utterance) => {
       window.spokenWords.push(utterance.text);
+      utterance.onstart?.(new Event('start'));
       window.finishSpeech = () => utterance.onend?.(new Event('end'));
     };
   });
