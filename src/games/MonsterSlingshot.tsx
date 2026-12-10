@@ -8,7 +8,7 @@ import type { GameProps } from './registry';
 import { useRounds } from './useRounds';
 import { useWordPrompt } from './useWordPrompt';
 
-const MONSTERS = ['jiangshi', 'vampire', 'mummy', 'golem'];
+const MONSTERS = ['skeleton', 'octopus-captain', 'jiangshi', 'vampire', 'mummy', 'golem'];
 const FLIGHT_TIME = 380;
 
 interface Shot {
@@ -41,7 +41,7 @@ export default function MonsterSlingshot({ set, onRestart, hidePictures }: GameP
     if (!word || !ready || timer.current !== undefined || !stage.current || !launchPoint.current) return;
 
     const source = launchPoint.current.getBoundingClientRect();
-    const target = event.currentTarget.querySelector('.monster-word')?.getBoundingClientRect();
+    const target = event.currentTarget.querySelector('.monster-badge')?.getBoundingClientRect();
     if (!target) return;
     const board = stage.current.getBoundingClientRect();
     const fired: Shot = {
@@ -92,7 +92,7 @@ export default function MonsterSlingshot({ set, onRestart, hidePictures }: GameP
             )}
           </div>
           <div className="monster-stage" ref={stage}>
-            <div className="monster-hall" aria-hidden="true" />
+            <div className={`monster-hall${shot?.phase === 'down' ? ' advancing' : ''}`} aria-hidden="true" />
             <div className="monster-targets" key={rounds.index}>
               {ready && options.map((option, index) => {
                 const phase = shot?.id === option.id ? shot.phase : '';
@@ -101,15 +101,23 @@ export default function MonsterSlingshot({ set, onRestart, hidePictures }: GameP
                     key={option.id}
                     className={`monster-target ${phase}`}
                     style={{ '--run-delay': `${index * 100}ms` } as CSSProperties}
+                    aria-label={option.text}
                     disabled={locked}
                     onClick={(event) => fire(event, option.id)}
                   >
-                    <span className="monster-approach">
-                      <span className="monster-runner">
+                    <div className="monster-approach">
+                      <div className="monster-runner">
                         <span className={`monster-art ${MONSTERS[(index + rounds.index) % MONSTERS.length]}`} aria-hidden="true" />
-                        <span className="monster-word">{option.text}</span>
-                      </span>
-                    </span>
+                        <div className="monster-badge">
+                          {!hidePictures && (
+                            <div className="monster-word-picture" aria-hidden="true">
+                              <WordPicture word={option} size="clamp(26px, 5cqw, 37px)" />
+                            </div>
+                          )}
+                          <span className="monster-word">{option.text}</span>
+                        </div>
+                      </div>
+                    </div>
                     {phase === 'down' && <span className="monster-stars" aria-hidden="true">✦ ✧ ✦</span>}
                   </button>
                 );

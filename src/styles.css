@@ -1215,6 +1215,16 @@ h2 {
     radial-gradient(ellipse 35px 46px at 87% 41%, #ffca7d78 0 17%, #ffab6c22 42%, transparent 90%),
     repeating-linear-gradient(90deg, transparent 0 11%, #241c411a 11% 12%, transparent 12% 18%);
 }
+.monster-hall.advancing {
+  transform-origin: 50% 45%;
+  animation: monster-advance 0.9s ease-in both;
+}
+@keyframes monster-advance {
+  0% { transform: scale(1); }
+  46% { transform: translateY(-3px) scale(1.09); }
+  80% { transform: translateY(1px) scale(1.23); }
+  to { transform: scale(1.28); }
+}
 .monster-hall::before {
   content: '';
   width: 16%;
@@ -1248,17 +1258,30 @@ h2 {
   align-items: center;
   min-width: 0;
   min-height: 92px;
+  --approach-x: 0%;
+  --approach-y: -64px;
 }
+.monster-target:nth-child(1) { --approach-x: 155%; }
+.monster-target:nth-child(2) { --approach-x: 52%; }
+.monster-target:nth-child(3) { --approach-x: -52%; }
+.monster-target:nth-child(4) { --approach-x: -155%; }
 .monster-approach {
   display: grid;
   min-width: 0;
-  animation: monster-approach 0.95s cubic-bezier(0.2, 0.75, 0.35, 1.05) var(--run-delay) both;
+  animation: monster-approach 1.2s cubic-bezier(0.35, 0.1, 0.4, 1) var(--run-delay) both;
 }
 @keyframes monster-approach {
-  0% { transform: translateY(-45px) scale(0.35); opacity: 0; }
-  60% { transform: translateY(-12px) scale(0.83); opacity: 1; }
-  78% { transform: translateY(4px) scale(0.96); opacity: 1; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
+  0% { transform: translate(var(--approach-x), var(--approach-y)) scale(0.22); opacity: 0; }
+  22% { opacity: 1; }
+  46% { transform: translate(calc(var(--approach-x) * 0.64), calc(var(--approach-y) * 0.66 - 5px)) scale(0.51); }
+  69% { transform: translate(calc(var(--approach-x) * 0.31), calc(var(--approach-y) * 0.35 + 4px)) scale(0.75); }
+  87% { transform: translate(calc(var(--approach-x) * 0.05), -4px) scale(0.96); }
+  to { transform: translate(0, 0) scale(1); }
+}
+.monster-target.flying .monster-approach,
+.monster-target.down .monster-approach,
+.monster-target.flying .monster-runner {
+  animation-play-state: paused;
 }
 .monster-runner {
   position: relative;
@@ -1282,22 +1305,37 @@ h2 {
 .monster-art.vampire { background-position: 100% 0; }
 .monster-art.mummy { background-position: 0 100%; }
 .monster-art.golem { background-position: 100% 100%; }
-.monster-word {
+.monster-art.skeleton,
+.monster-art.octopus-captain {
+  background-image: url('/monster-sea-atlas.webp');
+  background-size: 200% 100%;
+}
+.monster-art.octopus-captain { background-position: 100% 0; }
+.monster-badge {
   position: absolute;
-  bottom: 17%;
+  bottom: 23%;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
   width: max-content;
-  max-width: 96%;
+  max-width: 100%;
   border: 2px solid #403252;
   border-radius: 11px;
-  padding: 3px 8px;
+  padding: 2px 6px;
   background: #fff0cd;
   color: #372643;
   box-shadow: 0 2px 0 #281a3c66;
+}
+.monster-word-picture {
+  flex: none;
+}
+.monster-word {
+  min-width: 0;
   font-family: var(--font-en);
   font-weight: 700;
-  font-size: clamp(1.05rem, 3.2cqw, 1.5rem);
+  font-size: clamp(1rem, 2.7cqw, 1.42rem);
   overflow-wrap: anywhere;
 }
 .monster-target.miss .monster-runner {
@@ -1396,8 +1434,11 @@ h2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: 16px;
   }
+  .monster-target:nth-child(odd) { --approach-x: 53%; }
+  .monster-target:nth-child(even) { --approach-x: -53%; }
+  .monster-target:nth-child(n + 3) { --approach-y: -185px; }
   .monster-art {
-    width: min(85%, 140px);
+    width: min(90%, 140px);
   }
 }
 

@@ -271,11 +271,17 @@ const OUT = process.argv[2];
   await page.evaluate(() => window.finishSpeech());
   await monsters.first().waitFor();
   assert.equal(await hall.locator('.monster-art').count(), 4);
+  assert.equal(await hall.locator('.monster-art.skeleton').count(), 1);
+  assert.equal(await hall.locator('.monster-art.octopus-captain').count(), 1);
+  assert.equal(await hall.locator('.monster-badge .pic').count(), hidePictures ? 0 : 4);
   assert.ok(await page.evaluate(async () => {
-    const art = new Image();
-    art.src = '/monster-atlas.webp';
-    await art.decode();
-    return art.naturalWidth > 0;
+    const atlases = await Promise.all(['/monster-atlas.webp', '/monster-sea-atlas.webp'].map(async (src) => {
+      const art = new Image();
+      art.src = src;
+      await art.decode();
+      return art.naturalWidth;
+    }));
+    return atlases.every((width) => width > 0);
   }));
   await shot('17-monsters-a');
 
@@ -290,6 +296,7 @@ const OUT = process.argv[2];
     await hall.getByRole('button', { name: spoken, exact: true }).tap();
     await hall.locator('.monster-pellet').waitFor({ state: 'attached' });
     await hall.locator('.monster-target.down').waitFor();
+    assert.equal(await hall.locator('.monster-hall.advancing').count(), 1);
     assert.ok(await hall.getByRole('button', { name: spoken, exact: true }).isDisabled());
     if (round === 0) await shot('17-monsters-hit');
     await hall.locator('.monster-target.down').waitFor({ state: 'detached' });
